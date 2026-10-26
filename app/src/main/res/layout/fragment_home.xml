@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp">
+
+    <!-- Thanh trên: avatar, lời chào, sao, đổi bé, khóa phụ huynh -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/tvAvatar" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textSize="40sp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView android:id="@+id/tvXinChao" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textSize="22sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvSao" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="⭐ 0" android:textSize="16sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/btnDoiBe" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:padding="12dp" android:text="Đổi bé"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+        <TextView android:id="@+id/btnPhuHuynh" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:padding="12dp" android:text="🔒"
+            android:textSize="26sp" android:contentDescription="Khu vực phụ huynh"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:text="Hôm nay bé muốn học gì?" android:textSize="20sp" />
+
+    <!-- Hàng 1 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="horizontal">
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardChu"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
+            app:cardCornerRadius="28dp" app:cardElevation="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🔤" android:textSize="56sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Chữ cái" android:textSize="20sp" android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardSo"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
+            app:cardCornerRadius="28dp" app:cardElevation="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🔢" android:textSize="56sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Số đếm" android:textSize="20sp" android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- Hàng 2 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="horizontal">
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardMau"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
+            app:cardCornerRadius="28dp" app:cardElevation="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🎨" android:textSize="56sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Màu sắc" android:textSize="20sp" android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardHinh"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
+            app:cardCornerRadius="28dp" app:cardElevation="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🔷" android:textSize="56sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Hình khối" android:textSize="20sp" android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</LinearLayout>
