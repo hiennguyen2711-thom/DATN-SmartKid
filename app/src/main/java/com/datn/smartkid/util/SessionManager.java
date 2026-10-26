@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 public class SessionManager {
     private final SharedPreferences sp; // file nhỏ dạng khóa–giá trị, còn sau khi tắt app
 
+
     public SessionManager(Context c) {
         sp = c.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
     }
