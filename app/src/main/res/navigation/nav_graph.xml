@@ -27,4 +27,13 @@
             app:destination="@id/profileFragment"
             app:popUpTo="@id/homeFragment" app:popUpToInclusive="true" />
     </fragment>
+
+    <fragment android:id="@+id/lessonListFragment"
+        android:name="com.datn.smartkid.ui.lesson.LessonListFragment" />
+    <fragment android:id="@+id/tracNghiemFragment"
+        android:name="com.datn.smartkid.ui.lesson.TracNghiemFragment" />
+    <fragment android:id="@+id/toChuFragment"
+        android:name="com.datn.smartkid.ui.lesson.ToChuFragment" />
+    <fragment android:id="@+id/keoThaFragment"
+        android:name="com.datn.smartkid.ui.lesson.KeoThaFragment" />
 </navigation>

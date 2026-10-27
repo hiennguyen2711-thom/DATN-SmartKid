@@ -13,4 +13,12 @@ public final class Constants {
     public static final String[] AVATARS = {"🐰", "🐻", "🐱", "🐶", "🦊", "🐼"};
 
     public static final String PREFS = "smartkid_prefs";
+    public static String tenKyNang(String ky) {
+        switch (ky) {
+            case CHU:  return "Chữ cái 🔤";
+            case SO:   return "Số đếm 🔢";
+            case MAU:  return "Màu sắc 🎨";
+            default:   return "Hình khối 🔷";
+        }
+    }
 }
