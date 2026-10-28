@@ -49,8 +49,9 @@ public class HomeFragment extends Fragment {
     }
 
     private void moKyNang(String kyNang) {
-        // Tạm thời chỉ báo; Giai đoạn 3-5 sẽ chuyển tới Danh sách bài học
-        Toast.makeText(requireContext(), "Kỹ năng: " + kyNang, Toast.LENGTH_SHORT).show();
+        Bundle b = new Bundle();
+        b.putString("kyNang", kyNang);
+        NavHostFragment.findNavController(this).navigate(R.id.lessonListFragment, b);
     }
 
     @Override
