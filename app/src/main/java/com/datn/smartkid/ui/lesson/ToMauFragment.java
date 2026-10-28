@@ -1,5 +1,28 @@
 package com.datn.smartkid.ui.lesson;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.datn.smartkid.databinding.FragmentToMauBinding;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 public class ToMauFragment extends BaseLessonFragment {
     private static final String[] BANG_MAU = {
             "#F44336", "#FFEB3B", "#4CAF50", "#2196F3", "#FF9800", "#9C27B0"};
@@ -8,7 +31,8 @@ public class ToMauFragment extends BaseLessonFragment {
     private boolean daNap = false;
     private final List<GradientDrawable> chams = new ArrayList<>();
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentToMauBinding.inflate(inflater, container, false);
@@ -25,6 +49,16 @@ public class ToMauFragment extends BaseLessonFragment {
             int daTo = binding.fillView.daTo(), tong = binding.fillView.tong();
             if (daTo >= tong) {
                 tts.speak("Chú gà đẹp quá!");
+                Bitmap bm = Bitmap.createBitmap(
+                        binding.fillView.getWidth(),
+                        binding.fillView.getHeight(),
+                        Bitmap.Config.ARGB_8888
+                );
+                binding.fillView.draw(new Canvas(bm));
+                try (FileOutputStream out = new FileOutputStream(
+                        new File(requireContext().getFilesDir(), "tranh_" + System.currentTimeMillis() + ".png"))) {
+                    bm.compress(Bitmap.CompressFormat.PNG, 100, out);
+                } catch (IOException ignored) {}
                 binding.getRoot().postDelayed(this::ketThuc, 1500);
             } else {
                 tts.speak("Bé tô thêm màu nhé");

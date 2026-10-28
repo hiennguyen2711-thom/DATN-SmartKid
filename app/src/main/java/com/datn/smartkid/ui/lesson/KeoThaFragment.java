@@ -133,6 +133,7 @@ public class KeoThaFragment extends BaseLessonFragment {
                 }
                 return true;
         }
+        return true;
     }
 
     @Override
