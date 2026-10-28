@@ -36,4 +36,10 @@
         android:name="com.datn.smartkid.ui.lesson.ToChuFragment" />
     <fragment android:id="@+id/keoThaFragment"
         android:name="com.datn.smartkid.ui.lesson.KeoThaFragment" />
+    <fragment android:id="@+id/mauChonFragment"
+        android:name="com.datn.smartkid.ui.lesson.MauChonFragment" />
+    <fragment android:id="@+id/toMauFragment"
+        android:name="com.datn.smartkid.ui.lesson.ToMauFragment" />
+    <fragment android:id="@+id/tangramFragment"
+        android:name="com.datn.smartkid.ui.lesson.TangramFragment" />
 </navigation>

@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -43,8 +44,30 @@ public class TracNghiemFragment extends BaseLessonFragment {
             if (bai != null && !daNap) { daNap = true; hienBai(bai); }   // chỉ nạp 1 lần
         });
     }
+    private int daDem = 0;
+
+    /** Bé chạm từng quả táo để đếm; mỗi lần chạm đọc to số thứ tự. */
+    private void hienVatDem(BaiHoc bai) {
+        int n;
+        try { n = Integer.parseInt(bai.dapAn); } catch (NumberFormatException e) { return; }
+        binding.gridVat.setVisibility(View.VISIBLE);
+        for (int i = 0; i < n; i++) {
+            TextView tv = new TextView(requireContext());
+            tv.setText("🍎");
+            tv.setTextSize(44);
+            tv.setPadding(dp(8), dp(4), dp(8), dp(4));
+            tv.setOnClickListener(v -> {
+                if (v.getAlpha() < 1f) return;        // quả này đã đếm rồi
+                v.setAlpha(0.35f);
+                daDem++;
+                tts.speak(String.valueOf(daDem));
+            });
+            binding.gridVat.addView(tv);
+        }
+    }
 
     private void hienBai(BaiHoc bai) {
+        if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
         binding.tvCauHoi.setText(bai.cauHoi);
         binding.tvHinh.setText(LessonVisuals.hinh(bai));
         binding.btnLoa.setOnClickListener(v -> tts.speak(bai.cauHoi));

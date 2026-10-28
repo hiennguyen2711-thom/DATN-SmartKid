@@ -1,6 +1,8 @@
 package com.datn.smartkid.ui.lesson;
 
+import android.animation.ObjectAnimator;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -42,5 +44,10 @@ public abstract class BaseLessonFragment extends Fragment {
         KetQuaHoc kq = vm.hoanThanh(baiHocId);
         Toast.makeText(requireContext(), "Được " + kq.soSao + " sao ⭐", Toast.LENGTH_SHORT).show();
         NavHostFragment.findNavController(this).popBackStack();
+    }
+
+    protected void lac(View v) {
+        ObjectAnimator.ofFloat(v, "translationX", 0, 25, -25, 15, -15, 0)
+                .setDuration(400).start();
     }
 }
