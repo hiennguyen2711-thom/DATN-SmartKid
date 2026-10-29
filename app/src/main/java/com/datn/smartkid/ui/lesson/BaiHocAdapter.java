@@ -1,6 +1,7 @@
 package com.datn.smartkid.ui.lesson;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -9,17 +10,21 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.data.local.model.BaiHocItem;
 import com.datn.smartkid.databinding.ItemBaiHocBinding;
 
-public class BaiHocAdapter extends ListAdapter<BaiHoc, BaiHocAdapter.VH> {
+public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
     public interface OnClick { void onClick(BaiHoc bai); }
     private final OnClick listener;
 
-    private static final DiffUtil.ItemCallback<BaiHoc> DIFF = new DiffUtil.ItemCallback<BaiHoc>() {
-        @Override public boolean areItemsTheSame(@NonNull BaiHoc a, @NonNull BaiHoc b) { return a.id == b.id; }
-        @Override public boolean areContentsTheSame(@NonNull BaiHoc a, @NonNull BaiHoc b) {
-            return a.tieuDe.equals(b.tieuDe) && a.capDo == b.capDo;
+    private static final DiffUtil.ItemCallback<BaiHocItem> DIFF = new DiffUtil.ItemCallback<BaiHocItem>() {
+        @Override public boolean areItemsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
+            return a.bai.id == b.bai.id;
+        }
+        @Override public boolean areContentsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
+            return a.bai.tieuDe.equals(b.bai.tieuDe) && a.bai.capDo == b.bai.capDo
+                    && a.saoTotNhat == b.saoTotNhat && a.canOn == b.canOn;
         }
     };
 
@@ -32,11 +37,15 @@ public class BaiHocAdapter extends ListAdapter<BaiHoc, BaiHocAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
-        BaiHoc b = getItem(pos);
-        h.b.tvIcon.setText(icon(b.loaiBai));
-        h.b.tvTieuDe.setText(b.tieuDe);
-        h.b.tvCap.setText("Cấp " + b.capDo);
-        h.itemView.setOnClickListener(v -> listener.onClick(b));
+        BaiHocItem it = getItem(pos);
+        h.b.tvIcon.setText(icon(it.bai.loaiBai));
+        h.b.tvTieuDe.setText(it.bai.tieuDe);
+        h.b.tvCap.setText("Cấp " + it.bai.capDo);
+        h.b.tvOn.setVisibility(it.canOn == 1 ? View.VISIBLE : View.GONE);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 3; i++) sb.append(i < it.saoTotNhat ? "⭐" : "☆");
+        h.b.tvSao.setText(sb.toString());
+        h.itemView.setOnClickListener(v -> listener.onClick(it.bai));
     }
 
     private static String icon(String loai) {

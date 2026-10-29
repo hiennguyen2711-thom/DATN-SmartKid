@@ -6,16 +6,40 @@ import androidx.lifecycle.LiveData;
 
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.dao.KetQuaHocDao;
+import com.datn.smartkid.data.local.dao.TienDoBaiDao;
 import com.datn.smartkid.data.local.entity.KetQuaHoc;
+import com.datn.smartkid.data.local.entity.TienDoBai;
+import com.datn.smartkid.util.Sm2;
+
+import java.util.List;
 
 public class KetQuaRepository {
     private final KetQuaHocDao dao;
+    private final TienDoBaiDao tienDoDao;
 
     public KetQuaRepository(Application app) {
-        dao = AppDatabase.getInstance(app).ketQuaHocDao();
+        AppDatabase db = AppDatabase.getInstance(app);
+        dao = db.ketQuaHocDao();
+        tienDoDao = db.tienDoBaiDao();
     }
 
     public LiveData<Integer> tongSao(int beId) { return dao.tongSao(beId); }
 
-    public void insert(KetQuaHoc kq) { AppDatabase.IO.execute(() -> dao.insert(kq)); }
+    /** Đồng bộ – chỉ gọi từ luồng nền. */
+    public List<KetQuaHoc> gan5(int beId, String ky) { return dao.gan5(beId, ky); }
+
+    /** Ghi kết quả rồi cập nhật hồ sơ ghi nhớ SM-2 của bài đó. */
+    public void luu(KetQuaHoc kq) {
+        AppDatabase.IO.execute(() -> {
+            dao.insert(kq);
+            int tong = dao.tongLuot(kq.beId);                  // đã gồm lượt vừa chơi
+            TienDoBai t = tienDoDao.get(kq.beId, kq.baiHocId);
+            if (t == null) {
+                t = new TienDoBai();
+                t.beId = kq.beId;
+                t.baiHocId = kq.baiHocId;
+            }
+            tienDoDao.luu(Sm2.capNhat(t, kq.soLanSai, tong));
+        });
+    }
 }

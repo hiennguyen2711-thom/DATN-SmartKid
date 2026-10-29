@@ -39,7 +39,7 @@ public class LessonViewModel extends AndroidViewModel {
         kq.soSao = soLanSai == 0 ? 3 : (soLanSai == 1 ? 2 : 1);
         kq.thoiGianGiay = (int) ((System.currentTimeMillis() - batDau) / 1000);
         kq.thoiDiem = System.currentTimeMillis();
-        kqRepo.insert(kq);
+        kqRepo.luu(kq);
         return kq;
     }
 }

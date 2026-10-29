@@ -3,13 +3,15 @@ package com.datn.smartkid.ui.lesson;
 import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import com.datn.smartkid.util.TtsManager;
 
@@ -42,8 +44,17 @@ public abstract class BaseLessonFragment extends Fragment {
         if (daKetThuc || !isAdded()) return;
         daKetThuc = true;
         KetQuaHoc kq = vm.hoanThanh(baiHocId);
-        Toast.makeText(requireContext(), "Được " + kq.soSao + " sao ⭐", Toast.LENGTH_SHORT).show();
-        NavHostFragment.findNavController(this).popBackStack();
+
+        NavController nav = NavHostFragment.findNavController(this);
+        Bundle b = new Bundle();
+        b.putInt("sao", kq.soSao);
+        b.putInt("diem", kq.diem);
+        b.putInt("baiHocId", baiHocId);
+        b.putString("loaiBai", requireArguments().getString("loaiBai", ""));
+        // xóa màn bài học khỏi back stack: bấm Back ở Kết quả sẽ về danh sách
+        NavOptions opts = new NavOptions.Builder()
+                .setPopUpTo(nav.getCurrentDestination().getId(), true).build();
+        nav.navigate(R.id.resultFragment, b, opts);
     }
 
     protected void lac(View v) {
