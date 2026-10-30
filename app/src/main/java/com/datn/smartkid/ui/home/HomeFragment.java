@@ -14,6 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.FragmentHomeBinding;
+import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.Constants;
 public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
@@ -31,11 +32,18 @@ public class HomeFragment extends Fragment {
 
         vm.be.observe(getViewLifecycleOwner(), be -> {
             if (be == null) return;
-            binding.tvAvatar.setText(Constants.AVATARS[be.avatar]);
+            binding.imgAvatar.setImageResource(Constants.avatar(be.avatar));
             binding.tvXinChao.setText("Chào " + be.ten + "!");
         });
         vm.tongSao.observe(getViewLifecycleOwner(),
-                sao -> binding.tvSao.setText("⭐ " + (sao == null ? 0 : sao)));
+                sao -> binding.tvSao.setText(String.valueOf(sao == null ? 0 : sao)));
+
+        // Bốn thẻ bật ra lần lượt khi mới vào màn hình
+        if (savedInstanceState == null) {
+            View[] the = {binding.cardChu, binding.cardSo, binding.cardMau, binding.cardHinh};
+            for (int i = 0; i < the.length; i++) Anim.popIn(the[i], 120L * i);
+            Anim.hop(binding.imgMascot);
+        }
 
         binding.cardChu.setOnClickListener(v -> moKyNang(Constants.CHU));
         binding.cardSo.setOnClickListener(v -> moKyNang(Constants.SO));

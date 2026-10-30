@@ -4,7 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.FragmentResultBinding;
+import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.LessonRouter;
 import com.datn.smartkid.util.TtsManager;
 
@@ -41,15 +42,15 @@ public class ResultFragment extends Fragment {
         tts = new TtsManager(requireContext());
         tts.speak(khen);
 
-        // Ba ngôi sao hiện lần lượt: mờ -> rõ, nhỏ -> to
-        TextView[] sao3 = {binding.tvSao1, binding.tvSao2, binding.tvSao3};
+        // Ba ngôi sao hiện lần lượt: mờ -> rõ, nhỏ -> to; bút chì nhún mừng
+        ImageView[] sao3 = {binding.imgSao1, binding.imgSao2, binding.imgSao3};
         for (int i = 0; i < 3; i++) {
-            TextView s = sao3[i];
-            s.setText(i < sao ? "⭐" : "☆");
-            s.setAlpha(0f); s.setScaleX(0.3f); s.setScaleY(0.3f);
-            s.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                    .setStartDelay(300L * i).setDuration(400).start();
+            ImageView s = sao3[i];
+            s.setImageResource(i < sao ? R.drawable.ic_star : R.drawable.ic_star_off);
+            Anim.popIn(s, 300L * i + 200);
         }
+        Anim.popIn(binding.tvKhen, 100);
+        binding.imgMascot.postDelayed(() -> { if (binding != null) Anim.hop(binding.imgMascot); }, 900);
 
         NavController nav = NavHostFragment.findNavController(this);
         binding.btnDanhSach.setOnClickListener(v -> nav.popBackStack());

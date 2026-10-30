@@ -36,8 +36,8 @@ public class ToChuFragment extends BaseLessonFragment {
             daNap = true;
             binding.tvCauHoi.setText(bai.cauHoi);
             binding.tracing.setChu(bai.dapAn);          // chữ cần tô nằm ở cột dapAn
-            binding.btnLoa.setOnClickListener(v -> tts.speak(bai.cauHoi));
-            tts.speak(bai.cauHoi);
+            binding.btnLoa.setOnClickListener(v -> tts.speak(bai.docLen()));
+            tts.speak(bai.docLen());
         });
     }
 

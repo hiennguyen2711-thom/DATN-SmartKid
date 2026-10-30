@@ -1,24 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="16dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:orientation="horizontal">
-        <TextView android:id="@+id/btnQuayLai" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:padding="8dp" android:text="⬅️"
-            android:textSize="28sp" android:background="?attr/selectableItemBackgroundBorderless" />
-        <TextView android:id="@+id/tvTieuDe" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:layout_marginStart="8dp"
-            android:textSize="26sp" android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/btnQuayLai"
+            style="@style/SK.IconBtn"
+            android:contentDescription="@string/cd_back"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/tvTieuDe"
+            style="@style/SK.Text.Sticker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:background="@drawable/bg_chunk_coral"
+            android:paddingStart="24dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="12dp"
+            android:textSize="26sp" />
     </LinearLayout>
 
-    <TextView android:id="@+id/tvDeXuat" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="12dp"
-        android:background="@drawable/bg_the" android:padding="12dp"
-        android:textSize="16sp" android:visibility="gone" />
+    <!-- Lời nhắn của bút chì (gợi ý ôn tập) -->
+    <TextView
+        android:id="@+id/tvDeXuat"
+        style="@style/SK.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card"
+        android:drawableStart="@drawable/ic_mascot_face"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBai"
-        android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_marginTop="12dp" android:layout_weight="1" />
+    <!-- Bộ lọc cấp/chủ đề: chưa dùng, giữ chỗ cho giai đoạn sau -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipCap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipChuDe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvBai"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="28dp" />
 </LinearLayout>

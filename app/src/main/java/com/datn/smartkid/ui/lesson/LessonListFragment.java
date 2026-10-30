@@ -34,6 +34,7 @@ public class LessonListFragment extends Fragment {
 
         String ky = requireArguments().getString("kyNang", Constants.CHU);
         binding.tvTieuDe.setText(Constants.tenKyNang(ky));
+        binding.tvTieuDe.setBackgroundResource(Constants.ruyBangRes(ky));   // cùng màu với thẻ ở màn chính
 
         BaiHocAdapter adapter = new BaiHocAdapter(this::moBai);
         binding.rvBai.setLayoutManager(

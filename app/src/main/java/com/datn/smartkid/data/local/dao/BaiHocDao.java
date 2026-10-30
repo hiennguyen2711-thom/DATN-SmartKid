@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.model.BaiHocItem;
@@ -12,24 +13,28 @@ import java.util.List;
 
 @Dao
 public interface BaiHocDao {
-    @Insert
-    void insertAll(List<BaiHoc> ds);
-    @Query("SELECT COUNT(*) FROM bai_hoc")
-    int dem();
+    @Insert long chen(BaiHoc b);
+    @Update void capNhat(BaiHoc b);
 
-    @Query("SELECT * FROM bai_hoc WHERE kyNang = :ky ORDER BY capDo, id")
+    @Query("SELECT COUNT(*) FROM bai_hoc") int dem();
+    @Query("SELECT * FROM bai_hoc WHERE ma = :ma LIMIT 1") BaiHoc theoMa(String ma);
+    @Query("SELECT ma FROM bai_hoc") List<String> tatCaMa();
+    @Query("DELETE FROM bai_hoc WHERE ma IN (:ds)") void xoaTheoMa(List<String> ds);
+
+    @Query("SELECT * FROM bai_hoc WHERE kyNang = :ky ORDER BY capDo, thuTu, id")
     LiveData<List<BaiHoc>> getByKyNang(String ky);
 
     @Query("SELECT * FROM bai_hoc WHERE id = :id")
     LiveData<BaiHoc> getById(int id);
 
-    @Query("SELECT b.*, COALESCE(MAX(k.soSao), 0) AS saoTotNhat, " +
-            "CASE WHEN t.baiHocId IS NOT NULL AND " +
-            "((SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId) - t.lanCuoi) >= t.khoangCach " +
-            "THEN 1 ELSE 0 END AS canOn " +
+    @Query("SELECT b.*, " +
+            "COALESCE(MAX(k.soSao), 0) as saoTotNhat, " +
+            "COALESCE((SELECT CASE WHEN (SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId) - t.lanCuoi >= t.khoangCach THEN 1 ELSE 0 END " +
+            "FROM tien_do_bai t WHERE t.beId = :beId AND t.baiHocId = b.id), 0) as canOn " +
             "FROM bai_hoc b " +
-            "LEFT JOIN ket_qua_hoc k ON k.baiHocId = b.id AND k.beId = :beId " +
-            "LEFT JOIN tien_do_bai t ON t.baiHocId = b.id AND t.beId = :beId " +
-            "WHERE b.kyNang = :ky GROUP BY b.id ORDER BY canOn DESC, b.capDo, b.id")
+            "LEFT JOIN ket_qua_hoc k ON b.id = k.baiHocId AND k.beId = :beId " +
+            "WHERE b.kyNang = :ky " +
+            "GROUP BY b.id " +
+            "ORDER BY b.capDo, b.thuTu, b.id")
     LiveData<List<BaiHocItem>> danhSachVoiTienDo(String ky, int beId);
 }

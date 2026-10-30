@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Mực: màu nét viền và chữ chính -->
+    <color name="sk_ink">#FF33285A</color>
+    <color name="sk_ink_soft">#FF6E6894</color>
+    <!-- Bảng xanh lớp học -->
+    <color name="sk_chalk">#FFF7FFF2</color>
+    <color name="sk_board">#FF2F7D5B</color>
+    <!-- Màu từng kỹ năng -->
+    <color name="sk_coral">#FFFF7B7B</color>
+    <color name="sk_amber">#FFFFCB3D</color>
+    <color name="sk_violet">#FFA58BFF</color>
+    <color name="sk_green">#FF5ED68E</color>
+    <color name="sk_sky">#FF6FCBFF</color>
+    <color name="sk_sky_top">#FF8DD6FF</color>
+    <color name="sk_orange_text">#FFC25E00</color>
 </resources>

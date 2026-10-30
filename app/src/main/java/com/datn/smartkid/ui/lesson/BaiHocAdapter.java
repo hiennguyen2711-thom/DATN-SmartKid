@@ -3,6 +3,7 @@ package com.datn.smartkid.ui.lesson;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -11,7 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.model.BaiHocItem;
+import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.ItemBaiHocBinding;
+import com.datn.smartkid.util.Constants;
 
 public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
@@ -38,21 +41,21 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
         BaiHocItem it = getItem(pos);
-        h.b.tvIcon.setText(icon(it.bai.loaiBai));
+        h.b.imgIcon.setImageResource(icon(it.bai.loaiBai));
+        h.b.imgIcon.setBackgroundResource(Constants.huyHieuRes(it.bai.kyNang));
         h.b.tvTieuDe.setText(it.bai.tieuDe);
         h.b.tvCap.setText("Cấp " + it.bai.capDo);
         h.b.tvOn.setVisibility(it.canOn == 1 ? View.VISIBLE : View.GONE);
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 3; i++) sb.append(i < it.saoTotNhat ? "⭐" : "☆");
-        h.b.tvSao.setText(sb.toString());
+        ImageView[] sao = {h.b.imgStar1, h.b.imgStar2, h.b.imgStar3};
+        for (int i = 0; i < 3; i++) sao[i].setImageResource(i < it.saoTotNhat ? R.drawable.ic_star : R.drawable.ic_star_off);
         h.itemView.setOnClickListener(v -> listener.onClick(it.bai));
     }
 
-    private static String icon(String loai) {
+    private static int icon(String loai) {
         switch (loai) {
-            case "TO_CHU": case "TO_MAU": return "✏️";
-            case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return "🧩";
-            default: return "👆";
+            case "TO_CHU": case "TO_MAU": return R.drawable.ic_pencil;
+            case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return R.drawable.ic_puzzle;
+            default: return R.drawable.ic_tap;
         }
     }
 
