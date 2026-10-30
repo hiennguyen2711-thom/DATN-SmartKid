@@ -42,4 +42,6 @@
         android:name="com.datn.smartkid.ui.lesson.ToMauFragment" />
     <fragment android:id="@+id/tangramFragment"
         android:name="com.datn.smartkid.ui.lesson.TangramFragment" />
+    <fragment android:id="@+id/resultFragment"
+        android:name="com.datn.smartkid.ui.lesson.ResultFragment" />
 </navigation>

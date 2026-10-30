@@ -1,7 +1,5 @@
 package com.datn.smartkid.ui.lesson;
 
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -15,24 +13,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.datn.smartkid.data.content.ContentStore;
+import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.databinding.FragmentToMauBinding;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Bài TO_MAU: tô màu tranh lấy từ JSON bằng bảng màu lấy từ JSON. */
 public class ToMauFragment extends BaseLessonFragment {
-    private static final String[] BANG_MAU = {
-            "#F44336", "#FFEB3B", "#4CAF50", "#2196F3", "#FF9800", "#9C27B0"};
-
     private FragmentToMauBinding binding;
     private boolean daNap = false;
     private final List<GradientDrawable> chams = new ArrayList<>();
 
-    @Nullable
-    @Override
+    @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentToMauBinding.inflate(inflater, container, false);
@@ -47,18 +41,8 @@ public class ToMauFragment extends BaseLessonFragment {
 
         binding.btnXong.setOnClickListener(v -> {
             int daTo = binding.fillView.daTo(), tong = binding.fillView.tong();
-            if (daTo >= tong) {
-                tts.speak("Chú gà đẹp quá!");
-                Bitmap bm = Bitmap.createBitmap(
-                        binding.fillView.getWidth(),
-                        binding.fillView.getHeight(),
-                        Bitmap.Config.ARGB_8888
-                );
-                binding.fillView.draw(new Canvas(bm));
-                try (FileOutputStream out = new FileOutputStream(
-                        new File(requireContext().getFilesDir(), "tranh_" + System.currentTimeMillis() + ".png"))) {
-                    bm.compress(Bitmap.CompressFormat.PNG, 100, out);
-                } catch (IOException ignored) {}
+            if (tong > 0 && daTo >= tong) {
+                tts.speak("Đẹp quá!");
                 binding.getRoot().postDelayed(this::ketThuc, 1500);
             } else {
                 tts.speak("Bé tô thêm màu nhé");
@@ -70,35 +54,52 @@ public class ToMauFragment extends BaseLessonFragment {
         vm.baiHoc(baiHocId).observe(getViewLifecycleOwner(), bai -> {
             if (bai == null || daNap) return;
             daNap = true;
-            binding.tvCauHoi.setText(bai.cauHoi);
-            binding.btnLoa.setOnClickListener(v -> tts.speak(bai.cauHoi));
-            tts.speak(bai.cauHoi);
+            hienBai(bai);
         });
     }
 
+    private void hienBai(BaiHoc bai) {
+        binding.tvCauHoi.setText(bai.cauHoi);
+        binding.btnLoa.setOnClickListener(v -> tts.speak(bai.docLen()));
+        tts.speak(bai.docLen());
+        ContentStore.Tranh t = ContentStore.get(requireContext()).tranhTheoMa(bai.dapAn);
+        if (t != null) binding.fillView.setTranh(t);
+    }
+
+    /** Bảng màu = tất cả màu trong JSON (trừ màu trắng). Màu đang chọn nhô lên và to hơn. */
     private void taoBangMau() {
-        for (int i = 0; i < BANG_MAU.length; i++) {
-            final int mau = Color.parseColor(BANG_MAU[i]);
+        final List<View> dots = new ArrayList<>();
+        boolean dau = true;
+        for (ContentStore.Mau m : ContentStore.get(requireContext()).mau) {
+            if (m.ma.equals("TRANG")) continue;
+            final int mau = Color.parseColor(m.hex);
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.OVAL);
             gd.setColor(mau);
-            gd.setStroke(dp(4), i == 0 ? Color.BLACK : Color.TRANSPARENT);   // ô đầu được chọn sẵn
+            gd.setStroke(dp(3), 0xFF33285A);
             chams.add(gd);
+            if (dau) binding.fillView.setMau(mau);
 
             View cham = new View(requireContext());
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(48), dp(48));
-            p.setMargins(dp(6), dp(6), dp(6), dp(6));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(50), dp(50));
+            p.setMargins(dp(6), dp(10), dp(6), dp(6));
             cham.setLayoutParams(p);
             cham.setBackground(gd);
-            final int vt = i;
+            cham.setContentDescription(m.ten);
+            dots.add(cham);
+            if (dau) nhoLen(cham, true);
             cham.setOnClickListener(v -> {
                 binding.fillView.setMau(mau);
-                for (int k = 0; k < chams.size(); k++)
-                    chams.get(k).setStroke(dp(4), k == vt ? Color.BLACK : Color.TRANSPARENT);
+                for (View d : dots) nhoLen(d, d == v);
             });
             binding.layoutBang.addView(cham);
+            dau = false;
         }
-        binding.fillView.setMau(Color.parseColor(BANG_MAU[0]));
+    }
+
+    private void nhoLen(View v, boolean chon) {
+        v.animate().scaleX(chon ? 1.22f : 1f).scaleY(chon ? 1.22f : 1f)
+                .translationY(chon ? -dp(6) : 0).setDuration(160).start();
     }
 
     @Override

@@ -10,7 +10,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import com.google.android.material.chip.Chip;
+import android.widget.GridLayout;
+import android.widget.ImageView;
+import java.util.ArrayList;
+import java.util.List;
+import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.FragmentProfileBinding;
 import com.datn.smartkid.util.Constants;
@@ -19,6 +23,8 @@ public class ProfileFragment extends Fragment {
     private FragmentProfileBinding binding;
     private ProfileViewModel vm;
     private SessionManager session;
+    private int avatarChon = 0;
+    private final List<ImageView> oAvatar = new ArrayList<>();
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -44,17 +50,28 @@ public class ProfileFragment extends Fragment {
             binding.rvHoSo.setVisibility(vis);
         });
 
-        // 2) Chọn avatar bằng ChipGroup
-        for (int i = 0; i < Constants.AVATARS.length; i++) {
-            Chip chip = new Chip(requireContext());
-            chip.setText(Constants.AVATARS[i]);
-            chip.setTextSize(28);
-            chip.setCheckable(true);
-            chip.setId(View.generateViewId());
-            chip.setTag(i);                       // cất chỉ số avatar vào tag
-            binding.chipAvatar.addView(chip);
+        // 2) Chọn bạn đồng hành: lưới 3 cột, ô được chọn sáng vàng
+        int canh = dp(88), le = dp(5);
+        for (int i = 0; i < Constants.AVATAR_RES.length; i++) {
+            final int vt = i;
+            ImageView iv = new ImageView(requireContext());
+            iv.setImageResource(Constants.avatar(i));
+            iv.setBackgroundResource(R.drawable.bg_avatar_slot);
+            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
+            iv.setContentDescription(Constants.AVATAR_TEN[i]);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = canh; lp.height = canh;
+            lp.setMargins(le, le, le, le);
+            iv.setLayoutParams(lp);
+            iv.setOnClickListener(v -> {
+                avatarChon = vt;
+                for (ImageView o : oAvatar) o.setSelected(o == v);
+                Anim.pop(v);
+            });
+            oAvatar.add(iv);
+            binding.gridAvatar.addView(iv);
         }
-        ((Chip) binding.chipAvatar.getChildAt(0)).setChecked(true);
+        oAvatar.get(0).setSelected(true);
 
         // 3) Bấm Tạo hồ sơ
         binding.btnTao.setOnClickListener(v -> {
@@ -64,15 +81,19 @@ public class ProfileFragment extends Fragment {
                 return;
             }
             binding.tilTen.setError(null);
-            Chip chip = binding.chipAvatar.findViewById(binding.chipAvatar.getCheckedChipId());
-            vm.taoHoSo(ten, (int) chip.getTag());
+            vm.taoHoSo(ten, avatarChon);
             binding.btnTao.setEnabled(false);     // chặn bấm đúp
+            binding.btnTao.setAlpha(0.6f);
         });
 
         // 4) Khi DB tạo xong -> lưu session và vào Màn hình chính
         vm.getHoSoMoiId().observe(getViewLifecycleOwner(), id -> {
             if (id != null) chonBe(id.intValue());
         });
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
     }
 
     private void chonBe(int beId) {

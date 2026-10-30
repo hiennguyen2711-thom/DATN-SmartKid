@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">SmartKid</string>
+    <string name="slogan">Bé Học Vui</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_listen">Nghe lại câu hỏi</string>
+    <string name="cd_parent">Khu vực phụ huynh</string>
+    <string name="cd_switch_kid">Đổi bé</string>
 </resources>

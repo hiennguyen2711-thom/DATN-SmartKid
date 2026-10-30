@@ -1,5 +1,7 @@
 package com.datn.smartkid.util;
 
+import com.datn.smartkid.R;
+
 public final class Constants {
     private Constants() {}
 
@@ -9,16 +11,46 @@ public final class Constants {
     public static final String MAU = "MAU";
     public static final String HINH = "HINH";
 
-    // Avatar bé: lưu CHỈ SỐ (0..5) trong DB, hiển thị bằng emoji
+    // Avatar bé: lưu CHỈ SỐ (0..5) trong DB, hiển thị bằng hình vẽ trong drawable
     public static final String[] AVATARS = {"🐰", "🐻", "🐱", "🐶", "🦊", "🐼"};
+    public static final int[] AVATAR_RES = {
+            R.drawable.av_tho, R.drawable.av_gau, R.drawable.av_meo,
+            R.drawable.av_cho, R.drawable.av_cao, R.drawable.av_panda};
+    public static final String[] AVATAR_TEN = {"Thỏ", "Gấu", "Mèo", "Chó", "Cáo", "Gấu trúc"};
+
+    public static int avatar(int i) {
+        return AVATAR_RES[Math.max(0, Math.min(i, AVATAR_RES.length - 1))];
+    }
 
     public static final String PREFS = "smartkid_prefs";
+
     public static String tenKyNang(String ky) {
         switch (ky) {
-            case CHU:  return "Chữ cái 🔤";
-            case SO:   return "Số đếm 🔢";
-            case MAU:  return "Màu sắc 🎨";
-            default:   return "Hình khối 🔷";
+            case CHU:  return "Chữ cái";
+            case SO:   return "Số đếm";
+            case MAU:  return "Màu sắc";
+            default:   return "Hình khối";
+        }
+    }
+
+    /** Mỗi kỹ năng một màu, dùng thống nhất từ màn chính tới danh sách bài. */
+    public static int ruyBangRes(String ky) {
+        if (ky == null) return R.drawable.bg_chunk_sky;
+        switch (ky) {
+            case CHU:  return R.drawable.bg_chunk_coral;
+            case SO:   return R.drawable.bg_chunk_amber;
+            case MAU:  return R.drawable.bg_chunk_violet;
+            default:   return R.drawable.bg_chunk_green;
+        }
+    }
+
+    public static int huyHieuRes(String ky) {
+        if (ky == null) return R.drawable.bg_badge_sky;
+        switch (ky) {
+            case CHU:  return R.drawable.bg_badge_coral;
+            case SO:   return R.drawable.bg_badge_amber;
+            case MAU:  return R.drawable.bg_badge_violet;
+            default:   return R.drawable.bg_badge_green;
         }
     }
 }

@@ -1,9 +1,129 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.SmartKid" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Giao diện luôn sáng (ứng dụng cho bé, không dùng chế độ tối) -->
+    <style name="Base.Theme.SmartKid" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/sk_ink</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/sk_green</item>
+        <item name="android:windowBackground">@drawable/bg_sky</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:textColorPrimary">@color/sk_ink</item>
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="fontFamily">@font/baloo2</item>
     </style>
 
     <style name="Theme.SmartKid" parent="Base.Theme.SmartKid" />
+
+    <!-- ===== Chữ ===== -->
+    <style name="SK.Text" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/sk_ink</item>
+        <item name="android:fontFamily">@font/baloo2</item>
+    </style>
+    <style name="SK.Text.Title">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="SK.Text.Body">
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="SK.Text.Label">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- Chữ trắng có bóng mực cứng: dùng trên nền màu -->
+    <style name="SK.Text.Sticker">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:shadowColor">@color/sk_ink</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:shadowRadius">1</item>
+    </style>
+    <!-- Câu hỏi trên bảng xanh -->
+    <style name="SK.Text.Board">
+        <item name="android:textColor">@color/sk_chalk</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_board</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">26dp</item>
+        <item name="android:minHeight">88dp</item>
+    </style>
+
+    <!-- ===== Nút ===== -->
+    <style name="SK.Btn" parent="SK.Text">
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">66dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="SK.Btn.Green" parent="SK.Btn">
+        <item name="android:background">@drawable/bg_pill_green</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:shadowColor">@color/sk_ink</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:shadowRadius">1</item>
+    </style>
+    <style name="SK.Btn.White" parent="SK.Btn">
+        <item name="android:background">@drawable/bg_pill_white</item>
+        <item name="android:textColor">@color/sk_ink</item>
+    </style>
+
+    <!-- Nút tròn chứa icon (cao hơn rộng 6dp để chừa phần bóng) -->
+    <style name="SK.IconBtn" parent="">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">58dp</item>
+        <item name="android:background">@drawable/bg_pill_white</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">18dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="SK.IconBtn.Speaker">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">70dp</item>
+        <item name="android:background">@drawable/bg_pill_amber</item>
+        <item name="android:paddingStart">15dp</item>
+        <item name="android:paddingEnd">15dp</item>
+        <item name="android:paddingTop">15dp</item>
+        <item name="android:paddingBottom">21dp</item>
+    </style>
+
+    <!-- ===== Thẻ kỹ năng ở màn hình chính ===== -->
+    <style name="SK.Tile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">8dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">16dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="SK.Tile.Art">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="SK.Tile.Label" parent="SK.Text.Sticker">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">24sp</item>
+    </style>
 </resources>

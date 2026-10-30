@@ -36,7 +36,7 @@ public class ProfileAdapter extends ListAdapter<HoSoBe, ProfileAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         HoSoBe be = getItem(position);
-        h.b.tvAvatar.setText(Constants.AVATARS[be.avatar]);
+        h.b.imgAvatar.setImageResource(Constants.avatar(be.avatar));
         h.b.tvTen.setText(be.ten);
         h.itemView.setOnClickListener(v -> listener.onClick(be));
     }

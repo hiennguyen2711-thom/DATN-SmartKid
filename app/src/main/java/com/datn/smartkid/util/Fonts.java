@@ -1,0 +1,29 @@
+package com.datn.smartkid.util;
+
+import android.content.Context;
+import android.graphics.Typeface;
+
+import androidx.core.content.res.ResourcesCompat;
+
+import com.datn.smartkid.R;
+
+/** Font dùng khi tạo View bằng code. Baloo 2: chữ giao diện. Andika: chữ tập viết (a, g một nét như trong vở). */
+public final class Fonts {
+    private Fonts() {}
+    private static Typeface baloo, andika;
+
+    public static Typeface bold(Context c) {
+        if (baloo == null) baloo = load(c, R.font.baloo2_bold);
+        return baloo;
+    }
+
+    public static Typeface chuHoc(Context c) {
+        if (andika == null) andika = load(c, R.font.andika_bold);
+        return andika;
+    }
+
+    private static Typeface load(Context c, int id) {
+        Typeface t = ResourcesCompat.getFont(c.getApplicationContext(), id);
+        return t != null ? t : Typeface.DEFAULT_BOLD;
+    }
+}

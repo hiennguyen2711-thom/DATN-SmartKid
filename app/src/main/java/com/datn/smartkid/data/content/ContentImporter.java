@@ -1,0 +1,286 @@
+package com.datn.smartkid.data.content;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.text.TextUtils;
+import android.util.Log;
+
+import com.datn.smartkid.data.local.AppDatabase;
+import com.datn.smartkid.data.local.dao.BaiHocDao;
+import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.data.content.ContentStore.Chu;
+import com.datn.smartkid.data.content.ContentStore.Hinh;
+import com.datn.smartkid.data.content.ContentStore.Mau;
+import com.datn.smartkid.data.content.ContentStore.Puzzle;
+import com.datn.smartkid.data.content.ContentStore.Tranh;
+import com.datn.smartkid.util.Constants;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Biến assets/noi_dung.json thành toàn bộ bài học trong Room.
+ * - Chạy khi app mở; chỉ nạp lại khi "version" trong JSON tăng (hoặc DB đang trống).
+ * - Cập nhật theo "ma" bài: bài cũ được ghi đè nội dung, tiến độ của bé không mất.
+ * - Bài không còn trong JSON sẽ bị xóa (kèm kết quả học của bài đó).
+ */
+public final class ContentImporter {
+    private static final String KEY = "content_version";
+    private static final Locale VI = new Locale("vi", "VN");
+
+    private ContentImporter() {}
+
+    public static void napNeuCan(Context ctx) {
+        final Context app = ctx.getApplicationContext();
+        AppDatabase.IO.execute(() -> {
+            try {
+                ContentStore cs = ContentStore.get(app);
+                SharedPreferences sp = app.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
+                AppDatabase db = AppDatabase.getInstance(app);
+                BaiHocDao dao = db.baiHocDao();
+                if (dao.dem() > 0 && sp.getInt(KEY, 0) >= cs.version) return;
+
+                List<BaiHoc> ds = taoTatCa(cs);
+                if (ds.isEmpty()) return;
+
+                db.runInTransaction(() -> {
+                    Set<String> giuLai = new HashSet<>();
+                    for (BaiHoc b : ds) {
+                        giuLai.add(b.ma);
+                        BaiHoc cu = dao.theoMa(b.ma);
+                        if (cu == null) {
+                            dao.chen(b);
+                        } else {
+                            b.id = cu.id;
+                            dao.capNhat(b);
+                        }
+                    }
+                    List<String> xoa = new ArrayList<>();
+                    for (String m : dao.tatCaMa()) if (!giuLai.contains(m)) xoa.add(m);
+                    for (int i = 0; i < xoa.size(); i += 500) {
+                        dao.xoaTheoMa(xoa.subList(i, Math.min(i + 500, xoa.size())));
+                    }
+                });
+                sp.edit().putInt(KEY, cs.version).apply();
+            } catch (Exception e) {
+                Log.e("SmartKid", "Lỗi nạp nội dung", e);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ bộ sinh bài
+    private static final class Gen {
+        final List<BaiHoc> ds = new ArrayList<>();
+        final Map<String, Integer> dem = new HashMap<>();
+
+        void them(String ma, String ky, String chuDe, String loai, String tieuDe, String cauHoi,
+                  String doc, String hinh, int cap, String dapAn, String luaChon) {
+            BaiHoc b = new BaiHoc();
+            b.ma = ma; b.kyNang = ky; b.chuDe = chuDe; b.loaiBai = loai; b.tieuDe = tieuDe;
+            b.cauHoi = cauHoi; b.doc = doc; b.hinh = hinh; b.capDo = cap;
+            b.dapAn = dapAn; b.luaChon = luaChon;
+            Integer n = dem.get(ky);
+            n = (n == null) ? 1 : n + 1;
+            dem.put(ky, n);
+            b.thuTu = n;
+            ds.add(b);
+        }
+    }
+
+    private static List<BaiHoc> taoTatCa(ContentStore cs) throws Exception {
+        Gen g = new Gen();
+        taoChuCai(g, cs);
+        taoSo(g, cs);
+        taoMau(g, cs);
+        taoHinh(g, cs);
+        return g.ds;
+    }
+
+    private static String join(List<String> l) { return TextUtils.join(",", l); }
+
+    /** Lựa chọn gồm đáp án + n phương án nhiễu lấy ngẫu nhiên (cố định theo seed). */
+    private static List<String> chon(List<String> pool, String dung, int n, long seed) {
+        List<String> p = new ArrayList<>(pool);
+        p.remove(dung);
+        Collections.shuffle(p, new Random(seed));
+        List<String> r = new ArrayList<>(p.subList(0, Math.min(n, p.size())));
+        r.add(dung);
+        Collections.shuffle(r, new Random(seed + 1));
+        return r;
+    }
+
+    // ---------------------------------------------------------------- chữ cái
+    private static void taoChuCai(Gen g, ContentStore cs) {
+        List<String> hoaAll = new ArrayList<>();
+        for (Chu c : cs.chu) hoaAll.add(c.hoa);
+
+        for (Chu c : cs.chu) {
+            long seed = c.ma.hashCode();
+            String tu = c.tu.toLowerCase(VI);
+
+            g.them("CHU_NB_" + c.ma, Constants.CHU, "Nhận biết chữ", "TRAC_NGHIEM",
+                    "Chữ " + c.hoa + " " + c.thuong,
+                    "Chạm vào chữ " + c.hoa, "Chạm vào chữ " + c.doc, "",
+                    c.capDo, c.hoa, join(chon(hoaAll, c.hoa, 3, seed)));
+
+            g.them("CHU_HINH_" + c.ma, Constants.CHU, "Chữ và hình", "TRAC_NGHIEM",
+                    "Từ " + tu,
+                    "Từ “" + tu + "” bắt đầu bằng chữ gì?", "Từ " + tu + " bắt đầu bằng chữ gì?", c.hinh,
+                    c.capDo, c.hoa, join(chon(hoaAll, c.hoa, 3, seed + 7)));
+
+            g.them("CHU_TO_HOA_" + c.ma, Constants.CHU, "Tô chữ", "TO_CHU",
+                    "Tô chữ " + c.hoa,
+                    "Tô theo nét chữ " + c.hoa, "Tô theo nét chữ " + c.doc, "",
+                    c.capDo, c.hoa, "");
+
+            g.them("CHU_TO_THUONG_" + c.ma, Constants.CHU, "Tô chữ", "TO_CHU",
+                    "Tô chữ " + c.thuong,
+                    "Tô theo nét chữ " + c.thuong, "Tô theo nét chữ " + c.doc, "",
+                    c.capDo, c.thuong, "");
+
+            // Ghép từ: thẻ chữ = các chữ của từ (+ chữ gây nhiễu ở cấp 2, 3)
+            String tuNfc = Normalizer.normalize(c.tu, Normalizer.Form.NFC);
+            List<String> the = new ArrayList<>();
+            for (char ch : tuNfc.toCharArray()) the.add(String.valueOf(ch));
+            List<String> nhieu = new ArrayList<>(hoaAll);
+            nhieu.removeAll(the);
+            Collections.shuffle(nhieu, new Random(seed + 13));
+            for (int i = 0; i < c.capDo - 1 && i < nhieu.size(); i++) the.add(nhieu.get(i));
+            g.them("CHU_GHEP_" + c.ma, Constants.CHU, "Ghép từ", "KEO_THA",
+                    "Ghép từ " + c.tu,
+                    c.hinh + " Ghép thành từ " + c.tu, "Ghép thành từ " + tu, c.hinh,
+                    c.capDo, tuNfc, join(the));
+        }
+    }
+
+    // ------------------------------------------------------------------- số
+    private static int capSo(int n) { return n <= 5 ? 1 : (n <= 10 ? 2 : 3); }
+
+    /** Đáp án + các số gần đáp án làm phương án nhiễu. */
+    private static List<String> gan(int dung, int min, int max) {
+        int[] ung = {-1, 1, -2, 2, 3, -3, 4};
+        List<String> r = new ArrayList<>();
+        r.add(String.valueOf(dung));
+        for (int d : ung) {
+            int v = dung + d;
+            if (v >= min && v <= max && r.size() < 4) r.add(String.valueOf(v));
+        }
+        for (int v = min; v <= max && r.size() < 4; v++) {
+            if (!r.contains(String.valueOf(v))) r.add(String.valueOf(v));
+        }
+        return r;
+    }
+
+    private static void taoSo(Gen g, ContentStore cs) throws Exception {
+        int max = cs.soToiDa;
+
+        for (int n = 0; n <= max; n++) {
+            g.them("SO_NB_" + n, Constants.SO, "Nhận biết số", "TRAC_NGHIEM",
+                    "Số " + n, "Chạm vào số " + n, "Chạm vào số " + n, "",
+                    capSo(n), String.valueOf(n), join(gan(n, 0, max)));
+        }
+        for (int n = 1; n <= max; n++) {
+            String vat = cs.soVat.get(n % cs.soVat.size());
+            g.them("SO_DEM_" + n, Constants.SO, "Đếm", "DEM",
+                    "Đếm " + n, "Bé hãy đếm xem có mấy hình nhé?", "Bé hãy đếm xem có tất cả mấy hình?", vat,
+                    capSo(n), String.valueOf(n), join(gan(n, 1, max)));
+        }
+        for (int n = 0; n <= 9; n++) {
+            g.them("SO_TO_" + n, Constants.SO, "Tô số", "TO_CHU",
+                    "Tô số " + n, "Tô theo nét số " + n, "Tô theo nét số " + n, "",
+                    n <= 5 ? 1 : 2, String.valueOf(n), "");
+        }
+        for (int n = 0; n < max; n++) {
+            int ds = n + 1;
+            g.them("SO_LS_" + n, Constants.SO, "Số liền sau", "TRAC_NGHIEM",
+                    "Sau số " + n, "Số nào đứng ngay sau số " + n + "?", "Số nào đứng ngay sau số " + n + "?", "",
+                    capSo(n), String.valueOf(ds), join(gan(ds, 0, max)));
+        }
+
+        // Phép cộng: a + b, a <= b
+        JSONArray cong = cs.cong;
+        for (int i = 0; i < cong.length(); i++) {
+            JSONObject o = cong.getJSONObject(i);
+            int cap = o.getInt("cap"), tMin = o.getInt("tongMin"), tMax = o.getInt("tongMax");
+            int hMax = o.optInt("soHangMax", 10);
+            for (int tong = tMin; tong <= tMax; tong++) {
+                for (int a = 1; a <= tong / 2; a++) {
+                    int b = tong - a;
+                    if (b > hMax) continue;
+                    String vat = cs.soVat.get(tong % cs.soVat.size());
+                    g.them("SO_CONG_" + a + "_" + b, Constants.SO, "Phép cộng", "CONG",
+                            a + " + " + b, a + " + " + b + " = ?", a + " cộng " + b + " bằng mấy?", vat,
+                            cap, String.valueOf(tong), join(gan(tong, 0, max)));
+                }
+            }
+        }
+
+        // Phép trừ: a - b
+        JSONArray tru = cs.tru;
+        for (int i = 0; i < tru.length(); i++) {
+            JSONObject o = tru.getJSONObject(i);
+            int cap = o.getInt("cap"), aMin = o.getInt("aMin"), aMax = o.getInt("aMax"), bMax = o.getInt("bMax");
+            for (int a = aMin; a <= aMax; a++) {
+                for (int b = 1; b <= Math.min(bMax, a - 1); b++) {
+                    String vat = cs.soVat.get(a % cs.soVat.size());
+                    g.them("SO_TRU_" + a + "_" + b, Constants.SO, "Phép trừ", "TRU",
+                            a + " - " + b, a + " - " + b + " = ?", a + " trừ " + b + " bằng mấy?", vat,
+                            cap, String.valueOf(a - b), join(gan(a - b, 0, max)));
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ màu
+    private static void taoMau(Gen g, ContentStore cs) {
+        List<String> maM = new ArrayList<>();
+        for (Mau m : cs.mau) maM.add(m.ma);
+
+        for (Mau m : cs.mau) {
+            long seed = m.ma.hashCode();
+            String cau = "Chạm vào tất cả đồ vật màu " + m.ten;
+            g.them("MAU_CHON_" + m.ma, Constants.MAU, "Tìm đồ vật", "MAU_CHON",
+                    "Tìm đồ vật màu " + m.ten, cau, cau, "", m.capDo, m.ma, "");
+            g.them("MAU_NHAN_" + m.ma, Constants.MAU, "Gọi tên màu", "TRAC_NGHIEM",
+                    "Màu " + m.ten, "Đây là màu gì?", "Đây là màu gì?", "shape:TRON:" + m.hex,
+                    m.capDo, m.ma, join(chon(maM, m.ma, 3, seed)));
+        }
+        for (Tranh t : cs.tranh) {
+            String cau = "Hãy tô màu cho " + t.ten;
+            g.them("MAU_TO_" + t.ma, Constants.MAU, "Tô màu", "TO_MAU",
+                    "Tô màu " + t.ten, cau, cau, "", t.capDo, t.ma, "");
+        }
+    }
+
+    // ------------------------------------------------------------------ hình
+    private static void taoHinh(Gen g, ContentStore cs) {
+        List<String> maH = new ArrayList<>();
+        for (Hinh h : cs.hinh) maH.add(h.ma);
+
+        for (Hinh h : cs.hinh) {
+            long seed = h.ma.hashCode();
+            String cau = "Kéo " + h.ten + " vào ô";
+            g.them("HINH_PL_" + h.ma, Constants.HINH, "Kéo hình vào ô", "PHAN_LOAI",
+                    "Kéo " + h.ten, cau, cau, "", h.capDo, h.ma, join(chon(maH, h.ma, 2, seed)));
+            g.them("HINH_NHAN_" + h.ma, Constants.HINH, "Gọi tên hình", "TRAC_NGHIEM",
+                    "Đây là " + h.ten, "Đây là hình gì?", "Đây là hình gì?", "shape:" + h.ma + ":" + h.hex,
+                    h.capDo, h.ma, join(chon(maH, h.ma, 3, seed + 5)));
+        }
+        for (Puzzle p : cs.puzzle) {
+            String cau = "Ghép các mảnh thành " + p.ten;
+            g.them("HINH_GHEP_" + p.ma, Constants.HINH, "Ghép hình", "TANGRAM",
+                    "Ghép " + p.ten, cau, cau, "", p.capDo, p.ma, "");
+        }
+    }
+}

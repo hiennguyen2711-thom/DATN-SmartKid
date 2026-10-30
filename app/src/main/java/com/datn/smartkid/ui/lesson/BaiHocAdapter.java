@@ -1,7 +1,9 @@
 package com.datn.smartkid.ui.lesson;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -9,17 +11,23 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.data.local.model.BaiHocItem;
+import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.ItemBaiHocBinding;
+import com.datn.smartkid.util.Constants;
 
-public class BaiHocAdapter extends ListAdapter<BaiHoc, BaiHocAdapter.VH> {
+public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
     public interface OnClick { void onClick(BaiHoc bai); }
     private final OnClick listener;
 
-    private static final DiffUtil.ItemCallback<BaiHoc> DIFF = new DiffUtil.ItemCallback<BaiHoc>() {
-        @Override public boolean areItemsTheSame(@NonNull BaiHoc a, @NonNull BaiHoc b) { return a.id == b.id; }
-        @Override public boolean areContentsTheSame(@NonNull BaiHoc a, @NonNull BaiHoc b) {
-            return a.tieuDe.equals(b.tieuDe) && a.capDo == b.capDo;
+    private static final DiffUtil.ItemCallback<BaiHocItem> DIFF = new DiffUtil.ItemCallback<BaiHocItem>() {
+        @Override public boolean areItemsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
+            return a.bai.id == b.bai.id;
+        }
+        @Override public boolean areContentsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
+            return a.bai.tieuDe.equals(b.bai.tieuDe) && a.bai.capDo == b.bai.capDo
+                    && a.saoTotNhat == b.saoTotNhat && a.canOn == b.canOn;
         }
     };
 
@@ -32,18 +40,22 @@ public class BaiHocAdapter extends ListAdapter<BaiHoc, BaiHocAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
-        BaiHoc b = getItem(pos);
-        h.b.tvIcon.setText(icon(b.loaiBai));
-        h.b.tvTieuDe.setText(b.tieuDe);
-        h.b.tvCap.setText("Cấp " + b.capDo);
-        h.itemView.setOnClickListener(v -> listener.onClick(b));
+        BaiHocItem it = getItem(pos);
+        h.b.imgIcon.setImageResource(icon(it.bai.loaiBai));
+        h.b.imgIcon.setBackgroundResource(Constants.huyHieuRes(it.bai.kyNang));
+        h.b.tvTieuDe.setText(it.bai.tieuDe);
+        h.b.tvCap.setText("Cấp " + it.bai.capDo);
+        h.b.tvOn.setVisibility(it.canOn == 1 ? View.VISIBLE : View.GONE);
+        ImageView[] sao = {h.b.imgStar1, h.b.imgStar2, h.b.imgStar3};
+        for (int i = 0; i < 3; i++) sao[i].setImageResource(i < it.saoTotNhat ? R.drawable.ic_star : R.drawable.ic_star_off);
+        h.itemView.setOnClickListener(v -> listener.onClick(it.bai));
     }
 
-    private static String icon(String loai) {
+    private static int icon(String loai) {
         switch (loai) {
-            case "TO_CHU": case "TO_MAU": return "✏️";
-            case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return "🧩";
-            default: return "👆";
+            case "TO_CHU": case "TO_MAU": return R.drawable.ic_pencil;
+            case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return R.drawable.ic_puzzle;
+            default: return R.drawable.ic_tap;
         }
     }
 

@@ -1,89 +1,221 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="16dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
 
-    <!-- Thanh trên: avatar, lời chào, sao, đổi bé, khóa phụ huynh -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:orientation="horizontal">
-        <TextView android:id="@+id/tvAvatar" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textSize="40sp" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginStart="12dp" android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView android:id="@+id/tvXinChao" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textSize="22sp" android:textStyle="bold" />
-            <TextView android:id="@+id/tvSao" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="⭐ 0" android:textSize="16sp" />
+    <ImageView
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="-6dp"
+        android:layout_marginEnd="-14dp"
+        android:alpha="0.9"
+        android:importantForAccessibility="no"
+        android:src="@drawable/deco_sun" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="-64dp"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/deco_hills" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Thanh trên: bạn nhỏ, sao, đổi bé, khóa phụ huynh -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_ring"
+                android:contentDescription="@null"
+                android:padding="3dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvXinChao"
+                    style="@style/SK.Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_round"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="4dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_star_pill" />
+
+                    <TextView
+                        android:id="@+id/tvSao"
+                        style="@style/SK.Text.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/btnDoiBe"
+                style="@style/SK.IconBtn"
+                android:contentDescription="@string/cd_switch_kid"
+                android:src="@drawable/ic_switch" />
+
+            <ImageView
+                android:id="@+id/btnPhuHuynh"
+                style="@style/SK.IconBtn"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/cd_parent"
+                android:src="@drawable/ic_lock" />
         </LinearLayout>
-        <TextView android:id="@+id/btnDoiBe" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:padding="12dp" android:text="Đổi bé"
-            android:background="?attr/selectableItemBackgroundBorderless" />
-        <TextView android:id="@+id/btnPhuHuynh" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:padding="12dp" android:text="🔒"
-            android:textSize="26sp" android:contentDescription="Khu vực phụ huynh"
-            android:background="?attr/selectableItemBackgroundBorderless" />
-    </LinearLayout>
 
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" android:text="Hôm nay bé muốn học gì?" android:textSize="20sp" />
+        <!-- Bút chì hỏi bé -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
 
-    <!-- Hàng 1 -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:orientation="horizontal">
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardChu"
-            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
-            app:cardCornerRadius="28dp" app:cardElevation="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:gravity="center" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="🔤" android:textSize="56sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Chữ cái" android:textSize="20sp" android:textStyle="bold" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardSo"
-            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
-            app:cardCornerRadius="28dp" app:cardElevation="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:gravity="center" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="🔢" android:textSize="56sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Số đếm" android:textSize="20sp" android:textStyle="bold" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
+            <ImageView
+                android:id="@+id/imgMascot"
+                android:layout_width="56dp"
+                android:layout_height="84dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/mascot" />
 
-    <!-- Hàng 2 -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:orientation="horizontal">
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardMau"
-            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
-            app:cardCornerRadius="28dp" app:cardElevation="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:gravity="center" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="🎨" android:textSize="56sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Màu sắc" android:textSize="20sp" android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:layout_weight="1">
+
+                <TextView
+                    style="@style/SK.Text.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:background="@drawable/bg_card"
+                    android:paddingStart="18dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="14dp"
+                    android:text="Hôm nay bé muốn học gì?"
+                    android:textSize="21sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginBottom="4dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_tail" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Bốn kỹ năng -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/cardChu"
+                style="@style/SK.Tile"
+                android:background="@drawable/bg_chunk_coral">
+
+                <ImageView
+                    style="@style/SK.Tile.Art"
+                    android:src="@drawable/art_chu" />
+
+                <TextView
+                    style="@style/SK.Tile.Label"
+                    android:text="Chữ cái" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardHinh"
-            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_margin="8dp" android:clickable="true" android:focusable="true"
-            app:cardCornerRadius="28dp" app:cardElevation="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:gravity="center" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="🔷" android:textSize="56sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Hình khối" android:textSize="20sp" android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/cardSo"
+                style="@style/SK.Tile"
+                android:background="@drawable/bg_chunk_amber">
+
+                <ImageView
+                    style="@style/SK.Tile.Art"
+                    android:src="@drawable/art_so" />
+
+                <TextView
+                    style="@style/SK.Tile.Label"
+                    android:text="Số đếm" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/cardMau"
+                style="@style/SK.Tile"
+                android:background="@drawable/bg_chunk_violet">
+
+                <ImageView
+                    style="@style/SK.Tile.Art"
+                    android:src="@drawable/art_mau" />
+
+                <TextView
+                    style="@style/SK.Tile.Label"
+                    android:text="Màu sắc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardHinh"
+                style="@style/SK.Tile"
+                android:background="@drawable/bg_chunk_green">
+
+                <ImageView
+                    style="@style/SK.Tile.Art"
+                    android:src="@drawable/art_hinh" />
+
+                <TextView
+                    style="@style/SK.Tile.Label"
+                    android:text="Hình khối" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>
