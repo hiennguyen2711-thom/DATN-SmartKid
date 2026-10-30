@@ -44,4 +44,18 @@
         android:name="com.datn.smartkid.ui.lesson.TangramFragment" />
     <fragment android:id="@+id/resultFragment"
         android:name="com.datn.smartkid.ui.lesson.ResultFragment" />
+    <fragment android:id="@+id/gameMenuFragment"
+        android:name="com.datn.smartkid.ui.game.GameMenuFragment" />
+    <fragment android:id="@+id/bubbleGameFragment"
+        android:name="com.datn.smartkid.ui.game.BubbleGameFragment" />
+    <fragment android:id="@+id/jigsawGameFragment"
+        android:name="com.datn.smartkid.ui.game.JigsawGameFragment" />
+    <fragment android:id="@+id/memoryGameFragment"
+        android:name="com.datn.smartkid.ui.game.MemoryGameFragment" />
+    <fragment android:id="@+id/raceGameFragment"
+        android:name="com.datn.smartkid.ui.game.RaceGameFragment" />
+    <fragment android:id="@+id/drawGameFragment"
+        android:name="com.datn.smartkid.ui.game.DrawGameFragment" />
+    <fragment android:id="@+id/questFragment"
+        android:name="com.datn.smartkid.ui.game.QuestFragment" />
 </navigation>
