@@ -217,5 +217,30 @@
                     android:text="Hình khối" />
             </LinearLayout>
         </LinearLayout>
+        <!-- Hàng nút: trò chơi và huy hiệu -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnGame"
+                style="@style/SK.Btn.Green"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="🎮 Trò chơi" />
+
+            <TextView
+                android:id="@+id/btnHuyHieu"
+                style="@style/SK.Btn.White"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="🏅 Huy hiệu" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -58,7 +58,7 @@ public class ResultFragment extends Fragment {
             Bundle b = new Bundle();
             b.putInt("baiHocId", baiHocId);
             b.putString("loaiBai", loaiBai);
-            nav.navigate(LessonRouter.diemDen(loaiBai), b,
+            nav.navigate(a.getInt("dich", 0) != 0 ? a.getInt("dich") : LessonRouter.diemDen(loaiBai), b,
                     new NavOptions.Builder().setPopUpTo(R.id.resultFragment, true).build());
         });
     }

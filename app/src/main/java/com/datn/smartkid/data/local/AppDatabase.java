@@ -8,12 +8,14 @@ import androidx.room.RoomDatabase;
 
 import com.datn.smartkid.data.local.dao.BaiHocDao;
 import com.datn.smartkid.data.local.dao.HoSoBeDao;
+import com.datn.smartkid.data.local.dao.KetQuaGameDao;
 import com.datn.smartkid.data.local.dao.KetQuaHocDao;
 import com.datn.smartkid.data.local.dao.TienDoBaiDao;
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.entity.BaoCaoAI;
 import com.datn.smartkid.data.local.entity.BePhanThuong;
 import com.datn.smartkid.data.local.entity.HoSoBe;
+import com.datn.smartkid.data.local.entity.KetQuaGame;
 import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.data.local.entity.PhanThuong;
@@ -23,14 +25,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Database(entities = {HoSoBe.class, BaiHoc.class, KetQuaHoc.class, PhanThuong.class,
-        BePhanThuong.class, BaoCaoAI.class, LichSuHoiThoai.class, TienDoBai.class},
-        version = 4, exportSchema = false)
+        BePhanThuong.class, BaoCaoAI.class, LichSuHoiThoai.class, TienDoBai.class,
+        KetQuaGame.class},
+        version = 5, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract HoSoBeDao hoSoBeDao();
     public abstract BaiHocDao baiHocDao();
     public abstract KetQuaHocDao ketQuaHocDao();
     public abstract TienDoBaiDao tienDoBaiDao();
+    public abstract KetQuaGameDao ketQuaGameDao();
 
     public static final ExecutorService IO = Executors.newFixedThreadPool(2);
 
