@@ -25,4 +25,9 @@ public interface HoSoBeDao {
 
     @Query("SELECT * FROM ho_so_be WHERE id = :id")
     LiveData<HoSoBe> getById(int id);
+    @Query("SELECT * FROM ho_so_be ORDER BY id")
+    List<HoSoBe> tatCaSync();            // bản đồng bộ, chỉ gọi ở luồng nền
+
+    @Query("DELETE FROM ho_so_be WHERE id = :id")
+    void xoaTheoId(int id);              // các bảng con tự xóa theo (ON DELETE CASCADE)
 }

@@ -43,4 +43,9 @@ public interface KetQuaHocDao {
     @Query("SELECT DISTINCT (thoiDiem + :lech) / 86400000 AS ngay FROM ket_qua_hoc " +
             "WHERE beId = :beId ORDER BY ngay DESC")
     List<Long> cacNgayHoc(int beId, long lech);
+    @Query("SELECT COUNT(DISTINCT baiHocId) FROM ket_qua_hoc WHERE beId = :beId")
+    int soBaiKhacNhau(int beId);
+
+    @Query("SELECT COALESCE(SUM(thoiGianGiay), 0) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
+    int giayTu(int beId, long tu);
 }

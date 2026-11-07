@@ -1,6 +1,8 @@
 package com.datn.smartkid;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -10,8 +12,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.data.content.ContentImporter;
+import com.datn.smartkid.util.AppSettings;
+import com.datn.smartkid.util.SessionManager;
+import com.datn.smartkid.util.Sfx;
 
 public class MainActivity extends AppCompatActivity {
     @Override
@@ -33,7 +41,47 @@ public class MainActivity extends AppCompatActivity {
         c.setAppearanceLightStatusBars(true);
         c.setAppearanceLightNavigationBars(true);
 
+        Sfx.setBat(new AppSettings(this).amThanh());   // áp dụng công tắc âm thanh ngay khi mở app
         // Nạp / cập nhật toàn bộ bài học từ assets/noi_dung.json (chạy nền, chỉ làm khi cần)
         ContentImporter.napNeuCan(this);
+    }
+    private static final int NHIP_GIAY = 30;
+    private final Handler hd = new Handler(Looper.getMainLooper());
+    private final Runnable nhip = new Runnable() {
+        @Override public void run() {
+            kiemTraGioiHan(true);
+            hd.postDelayed(this, NHIP_GIAY * 1000L);
+        }
+    };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        findViewById(R.id.nav_host).post(() -> kiemTraGioiHan(false));   // mở lại app lúc đã hết giờ: chặn ngay
+        hd.postDelayed(nhip, NHIP_GIAY * 1000L);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        hd.removeCallbacks(nhip);          // app ra nền thì không đếm giờ
+    }
+
+    /** cong = true: cộng NHIP_GIAY giây vào thời gian đã dùng hôm nay trước khi kiểm tra. */
+    private void kiemTraGioiHan(boolean cong) {
+        int beId = new SessionManager(this).getCurrentBeId();
+        if (beId <= 0) return;
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        if (host == null) return;
+        NavController nav = host.getNavController();
+        NavDestination d = nav.getCurrentDestination();
+        if (d == null) return;
+        int id = d.getId();
+        // Không đếm và không chặn ở các màn này
+        if (id == R.id.splashFragment || id == R.id.profileFragment || id == R.id.pinFragment
+                || id == R.id.phuHuynhFragment || id == R.id.hetGioFragment) return;
+        AppSettings st = new AppSettings(this);
+        if (cong) st.congGiay(beId, NHIP_GIAY);
+        if (st.daHetGio(beId)) nav.navigate(R.id.hetGioFragment);
     }
 }
