@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -53,7 +52,7 @@ public class HomeFragment extends Fragment {
         binding.btnDoiBe.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_profile));
         binding.btnPhuHuynh.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Khu vực phụ huynh: Giai đoạn 8", Toast.LENGTH_SHORT).show());
+                NavHostFragment.findNavController(this).navigate(R.id.pinFragment));
         binding.btnGame.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.gameMenuFragment));
         binding.btnHuyHieu.setOnClickListener(v ->

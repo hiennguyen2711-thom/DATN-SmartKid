@@ -20,4 +20,6 @@ public interface KetQuaGameDao {
 
     @Query("SELECT COALESCE(SUM(soSao), 0) FROM ket_qua_game WHERE beId = :beId")
     int tongSaoNhanh(int beId);
+    @Query("SELECT COALESCE(SUM(thoiGianGiay), 0) FROM ket_qua_game WHERE beId = :beId AND thoiDiem >= :tu")
+    int giayTu(int beId, long tu);
 }

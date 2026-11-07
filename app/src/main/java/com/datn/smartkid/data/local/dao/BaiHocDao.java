@@ -37,4 +37,6 @@ public interface BaiHocDao {
             "GROUP BY b.id " +
             "ORDER BY b.capDo, b.thuTu, b.id")
     LiveData<List<BaiHocItem>> danhSachVoiTienDo(String ky, int beId);
+    @Query("SELECT COUNT(*) FROM bai_hoc WHERE kyNang = :ky")
+    int demTheoKyNang(String ky);
 }

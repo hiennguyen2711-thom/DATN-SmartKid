@@ -60,4 +60,10 @@
         android:name="com.datn.smartkid.ui.game.QuestFragment" />
     <fragment android:id="@+id/huyHieuFragment"
         android:name="com.datn.smartkid.ui.game.HuyHieuFragment" />
+    <fragment android:id="@+id/pinFragment"
+        android:name="com.datn.smartkid.ui.parent.PinFragment" />
+    <fragment android:id="@+id/phuHuynhFragment"
+        android:name="com.datn.smartkid.ui.parent.PhuHuynhFragment" />
+    <fragment android:id="@+id/hetGioFragment"
+        android:name="com.datn.smartkid.ui.parent.HetGioFragment" />
 </navigation>
