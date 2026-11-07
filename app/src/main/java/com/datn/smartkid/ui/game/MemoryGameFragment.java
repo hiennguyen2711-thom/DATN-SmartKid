@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import com.datn.smartkid.data.content.ContentStore;
 import com.datn.smartkid.util.Anim;
+import com.datn.smartkid.util.Sfx;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,6 +99,7 @@ public class MemoryGameFragment extends GameBaseFragment {
         if (ma[a].equals(ma[i])) {
             xong[a] = xong[i] = true;
             daTim++;
+            Sfx.dung();
             sac(the[a], XANH);
             sac(the[i], XANH);
             Anim.pop(the[a]);
@@ -111,6 +113,7 @@ public class MemoryGameFragment extends GameBaseFragment {
             }
         } else {
             sai++;
+            Sfx.sai();
             khoa = true;
             handler.postDelayed(() -> { mo(a, false); mo(i, false); khoa = false; }, 800);
         }

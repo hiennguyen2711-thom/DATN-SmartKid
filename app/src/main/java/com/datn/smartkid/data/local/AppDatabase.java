@@ -7,9 +7,11 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
 import com.datn.smartkid.data.local.dao.BaiHocDao;
+import com.datn.smartkid.data.local.dao.BePhanThuongDao;
 import com.datn.smartkid.data.local.dao.HoSoBeDao;
 import com.datn.smartkid.data.local.dao.KetQuaGameDao;
 import com.datn.smartkid.data.local.dao.KetQuaHocDao;
+import com.datn.smartkid.data.local.dao.PhanThuongDao;
 import com.datn.smartkid.data.local.dao.TienDoBaiDao;
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.entity.BaoCaoAI;
@@ -35,6 +37,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract KetQuaHocDao ketQuaHocDao();
     public abstract TienDoBaiDao tienDoBaiDao();
     public abstract KetQuaGameDao ketQuaGameDao();
+    public abstract PhanThuongDao phanThuongDao();
+    public abstract BePhanThuongDao bePhanThuongDao();
 
     public static final ExecutorService IO = Executors.newFixedThreadPool(2);
 

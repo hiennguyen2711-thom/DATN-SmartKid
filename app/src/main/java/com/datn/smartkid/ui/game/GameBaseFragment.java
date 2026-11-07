@@ -18,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.repository.GameRepository;
 import com.datn.smartkid.databinding.FragmentGameBinding;
+import com.datn.smartkid.util.Sfx;
 import com.datn.smartkid.util.TtsManager;
 
 /** Khung chung cho mọi mini game: nút thoát, ô thông tin, bảng câu hướng dẫn, khung chơi. */
@@ -99,6 +100,7 @@ public abstract class GameBaseFragment extends Fragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        Sfx.giaiPhong();
         tts.shutdown();
     }
 }
