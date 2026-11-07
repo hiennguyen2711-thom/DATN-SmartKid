@@ -58,4 +58,6 @@
         android:name="com.datn.smartkid.ui.game.DrawGameFragment" />
     <fragment android:id="@+id/questFragment"
         android:name="com.datn.smartkid.ui.game.QuestFragment" />
+    <fragment android:id="@+id/huyHieuFragment"
+        android:name="com.datn.smartkid.ui.game.HuyHieuFragment" />
 </navigation>

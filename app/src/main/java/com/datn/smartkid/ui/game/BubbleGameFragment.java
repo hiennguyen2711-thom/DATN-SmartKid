@@ -9,6 +9,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import com.datn.smartkid.data.content.ContentStore;
+import com.datn.smartkid.util.Sfx;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,8 +101,10 @@ public class BubbleGameFragment extends GameBaseFragment {
             khung.removeView(v);
             if (c.ma.equals(dich.ma)) {
                 diem += 10;
+                Sfx.dung();
                 if (++trung % 3 == 0) doiDich();
             } else {
+                Sfx.sai();
                 diem = Math.max(0, diem - 5);
             }
             capNhat();

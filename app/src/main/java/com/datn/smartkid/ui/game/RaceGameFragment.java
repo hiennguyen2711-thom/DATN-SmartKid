@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.util.Anim;
+import com.datn.smartkid.util.Sfx;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -110,10 +111,12 @@ public class RaceGameFragment extends GameBaseFragment {
         khoa = true;
         if (v.getText().toString().equals(String.valueOf(dapAn))) {
             dung++;
+            Sfx.dung();
             buoc[0]++;
             Anim.pop(v);
             tts.speak("Đúng rồi!");
         } else {
+            Sfx.sai();
             tts.speak("Chưa đúng, đáp án là " + dapAn);
         }
         for (int i = 1; i < 4; i++) if (rd.nextInt(100) < 55) buoc[i]++;   // ba bạn kia chạy ngẫu nhiên

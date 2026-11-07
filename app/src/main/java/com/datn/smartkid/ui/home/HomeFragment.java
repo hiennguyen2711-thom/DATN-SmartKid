@@ -57,7 +57,7 @@ public class HomeFragment extends Fragment {
         binding.btnGame.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.gameMenuFragment));
         binding.btnHuyHieu.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Làm ở giai đoạn 7", Toast.LENGTH_SHORT).show());
+                NavHostFragment.findNavController(this).navigate(R.id.huyHieuFragment));
     }
 
     private void moKyNang(String kyNang) {

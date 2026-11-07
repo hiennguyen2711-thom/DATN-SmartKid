@@ -35,4 +35,12 @@ public interface KetQuaHocDao {
 
     @Query("SELECT COALESCE(SUM(soSao), 0) FROM ket_qua_hoc WHERE beId = :beId")
     int tongSaoNhanh(int beId);
+    @Query("SELECT COUNT(DISTINCT k.baiHocId) FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId AND b.kyNang = :ky")
+    int soBaiDaHoc(int beId, String ky);
+
+    // Số thứ tự ngày (theo giờ địa phương) mà bé có học, mới nhất trước
+    @Query("SELECT DISTINCT (thoiDiem + :lech) / 86400000 AS ngay FROM ket_qua_hoc " +
+            "WHERE beId = :beId ORDER BY ngay DESC")
+    List<Long> cacNgayHoc(int beId, long lech);
 }
