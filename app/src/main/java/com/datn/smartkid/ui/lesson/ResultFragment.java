@@ -39,6 +39,10 @@ public class ResultFragment extends Fragment {
         String khen = sao == 3 ? "Tuyệt vời!" : (sao == 2 ? "Giỏi lắm!" : "Cố gắng lên nào!");
         binding.tvKhen.setText(khen);
         binding.tvDiem.setText("Điểm: " + diem);
+        if ("GAME".equals(loaiBai)) {                  // kết quả của trò chơi: đổi chữ nút cho đúng
+            binding.btnDanhSach.setText("Về trò chơi");
+            binding.btnLamLai.setText("Chơi lại");
+        }
         tts = new TtsManager(requireContext());
         tts.speak(khen);
 
