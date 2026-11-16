@@ -13,6 +13,7 @@ import com.datn.smartkid.data.content.ContentStore.Hinh;
 import com.datn.smartkid.data.content.ContentStore.Mau;
 import com.datn.smartkid.data.content.ContentStore.Puzzle;
 import com.datn.smartkid.data.content.ContentStore.Tranh;
+import com.datn.smartkid.data.content.ContentStore.Vat;
 import com.datn.smartkid.util.Constants;
 
 import org.json.JSONArray;
@@ -264,9 +265,19 @@ public final class ContentImporter {
     }
 
     // ------------------------------------------------------------------ hình
+    /** ":" + các emoji đồ vật của hình, nối liền nhau; rỗng nếu hình chưa có đồ vật. */
+    private static String vatChuoi(Hinh h) {
+        if (h.vat.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder(":");
+        for (Vat v : h.vat) sb.append(v.e);
+        return sb.toString();
+    }
+
     private static void taoHinh(Gen g, ContentStore cs) {
         List<String> maH = new ArrayList<>();
         for (Hinh h : cs.hinh) maH.add(h.ma);
+        List<String> khoVat = new ArrayList<>();               // đồ vật của mọi hình (để lấy phương án nhiễu)
+        for (Hinh h : cs.hinh) for (Vat v : h.vat) khoVat.add(v.e);
 
         for (Hinh h : cs.hinh) {
             long seed = h.ma.hashCode();
@@ -274,8 +285,23 @@ public final class ContentImporter {
             g.them("HINH_PL_" + h.ma, Constants.HINH, "Kéo hình vào ô", "PHAN_LOAI",
                     "Kéo " + h.ten, cau, cau, "", h.capDo, h.ma, join(chon(maH, h.ma, 2, seed)));
             g.them("HINH_NHAN_" + h.ma, Constants.HINH, "Gọi tên hình", "TRAC_NGHIEM",
-                    "Đây là " + h.ten, "Đây là hình gì?", "Đây là hình gì?", "shape:" + h.ma + ":" + h.hex,
+                    "Đây là " + h.ten, "Đây là hình gì?", "Đây là hình gì?",
+                    "shape:" + h.ma + ":" + h.hex + vatChuoi(h),     // đoạn cuối: đồ vật thực tế cùng dạng
                     h.capDo, h.ma, join(chon(maH, h.ma, 3, seed + 5)));
+
+            // Bài mới: tìm đồ vật thực tế có dạng hình này (tối đa 2 bài mỗi hình)
+            List<String> cuaHinh = new ArrayList<>();
+            for (Vat v : h.vat) cuaHinh.add(v.e);
+            for (int k = 0; k < Math.min(2, h.vat.size()); k++) {
+                String dung = h.vat.get(k).e;
+                List<String> pool = new ArrayList<>(khoVat);
+                pool.removeAll(cuaHinh);                          // bỏ đồ vật cùng hình, tránh có 2 đáp án đúng
+                pool.add(dung);
+                String cauV = "Đồ vật nào có dạng " + h.ten + "?";
+                g.them("HINH_VAT_" + h.ma + "_" + (k + 1), Constants.HINH, "Đồ vật quanh bé", "TRAC_NGHIEM",
+                        "Đồ vật dạng " + h.ten, cauV, cauV, "shape:" + h.ma + ":" + h.hex,
+                        h.capDo, dung, join(chon(pool, dung, 3, seed + 11 + k)));
+            }
         }
         for (Puzzle p : cs.puzzle) {
             String cau = "Ghép các mảnh thành " + p.ten;

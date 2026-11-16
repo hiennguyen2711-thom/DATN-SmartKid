@@ -18,7 +18,8 @@ import com.datn.smartkid.util.Constants;
 
 public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
-    public interface OnClick { void onClick(BaiHoc bai); }
+    /** Truyền cả BaiHocItem để màn danh sách biết bài đó có đang bị khóa không. */
+    public interface OnClick { void onClick(BaiHocItem item); }
     private final OnClick listener;
 
     private static final DiffUtil.ItemCallback<BaiHocItem> DIFF = new DiffUtil.ItemCallback<BaiHocItem>() {
@@ -27,7 +28,8 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
         }
         @Override public boolean areContentsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
             return a.bai.tieuDe.equals(b.bai.tieuDe) && a.bai.capDo == b.bai.capDo
-                    && a.saoTotNhat == b.saoTotNhat && a.canOn == b.canOn;
+                    && a.saoTotNhat == b.saoTotNhat && a.canOn == b.canOn
+                    && a.khoa == b.khoa && a.soLanLam == b.soLanLam;
         }
     };
 
@@ -41,14 +43,18 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
         BaiHocItem it = getItem(pos);
-        h.b.imgIcon.setImageResource(icon(it.bai.loaiBai));
+        h.b.imgIcon.setImageResource(it.khoa ? R.drawable.ic_lock : icon(it.bai.loaiBai));
         h.b.imgIcon.setBackgroundResource(Constants.huyHieuRes(it.bai.kyNang));
         h.b.tvTieuDe.setText(it.bai.tieuDe);
         h.b.tvCap.setText("Cấp " + it.bai.capDo);
-        h.b.tvOn.setVisibility(it.canOn == 1 ? View.VISIBLE : View.GONE);
+        h.b.tvOn.setVisibility(it.canOn == 1 && !it.khoa ? View.VISIBLE : View.GONE);
         ImageView[] sao = {h.b.imgStar1, h.b.imgStar2, h.b.imgStar3};
-        for (int i = 0; i < 3; i++) sao[i].setImageResource(i < it.saoTotNhat ? R.drawable.ic_star : R.drawable.ic_star_off);
-        h.itemView.setOnClickListener(v -> listener.onClick(it.bai));
+        for (int i = 0; i < 3; i++) {
+            sao[i].setImageResource(i < it.saoTotNhat ? R.drawable.ic_star : R.drawable.ic_star_off);
+            sao[i].setVisibility(it.khoa ? View.INVISIBLE : View.VISIBLE);   // bài khóa: ẩn sao
+        }
+        h.itemView.setAlpha(it.khoa ? 0.55f : 1f);                          // bài khóa: làm mờ
+        h.itemView.setOnClickListener(v -> listener.onClick(it));
     }
 
     private static int icon(String loai) {

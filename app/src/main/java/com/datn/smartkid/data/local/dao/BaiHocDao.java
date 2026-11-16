@@ -29,6 +29,7 @@ public interface BaiHocDao {
 
     @Query("SELECT b.*, " +
             "COALESCE(MAX(k.soSao), 0) as saoTotNhat, " +
+            "COUNT(k.id) as soLanLam, " +
             "COALESCE((SELECT CASE WHEN (SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId) - t.lanCuoi >= t.khoangCach THEN 1 ELSE 0 END " +
             "FROM tien_do_bai t WHERE t.beId = :beId AND t.baiHocId = b.id), 0) as canOn " +
             "FROM bai_hoc b " +

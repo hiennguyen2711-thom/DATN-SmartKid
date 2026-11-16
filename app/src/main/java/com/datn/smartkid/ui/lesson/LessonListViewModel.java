@@ -6,12 +6,14 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import com.datn.smartkid.data.local.model.BaiHocItem;
 import com.datn.smartkid.data.repository.BaiHocRepository;
 import com.datn.smartkid.data.repository.KetQuaRepository;
+import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.SessionManager;
 
 import java.util.List;
@@ -30,7 +32,20 @@ public class LessonListViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<BaiHocItem>> danhSach(String ky) {
-        return baiRepo.danhSachVoiTienDo(ky, beId);
+        return Transformations.map(baiRepo.danhSachVoiTienDo(ky, beId), LessonListViewModel::danhDauKhoa);
+    }
+
+    /**
+     * Danh sách đã sắp theo cấp -> thứ tự. Bài đầu tiên luôn mở; mỗi bài sau chỉ mở
+     * khi bài ngay trước nó đã được hoàn thành ít nhất một lần.
+     */
+    private static List<BaiHocItem> danhDauKhoa(List<BaiHocItem> ds) {
+        boolean truocXong = true;                       // coi như "bài thứ 0" đã xong
+        for (BaiHocItem it : ds) {
+            it.khoa = Constants.KHOA_BAI_THEO_THU_TU && !truocXong && it.soLanLam == 0;   // bài đã làm rồi thì không khóa
+            truocXong = it.soLanLam > 0;
+        }
+        return ds;
     }
 
     public LiveData<String> getDeXuat() {

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,7 +13,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.data.local.model.BaiHocItem;
 import com.datn.smartkid.databinding.FragmentLessonListBinding;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.LessonRouter;
@@ -67,9 +70,20 @@ public class LessonListFragment extends Fragment {
         binding.btnQuayLai.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).popBackStack()
         );
+
+        // Chỉ kỹ năng Chữ cái mới có nút xem cả bảng chữ cái
+        binding.btnBangChu.setVisibility(Constants.CHU.equals(ky) ? View.VISIBLE : View.GONE);
+        binding.btnBangChu.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.alphabetFragment)
+        );
     }
 
-    private void moBai(BaiHoc bai) {
+    private void moBai(BaiHocItem item) {
+        if (item.khoa) {                                  // bài còn khóa: nhắc bé, không mở
+            Toast.makeText(requireContext(), "Bé hãy hoàn thành bài trước nhé!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        BaiHoc bai = item.bai;
         Bundle b = new Bundle();
         b.putInt("baiHocId", bai.id);
         b.putString("loaiBai", bai.loaiBai);        // để màn Kết quả biết "Làm lại" mở màn nào

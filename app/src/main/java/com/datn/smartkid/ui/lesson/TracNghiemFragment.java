@@ -93,6 +93,13 @@ public class TracNghiemFragment extends BaseLessonFragment {
             binding.shapeHinh.setVisibility(View.VISIBLE);
             binding.shapeHinh.setHinh(p[1], Color.parseColor(p[2]));
             binding.tvHinh.setVisibility(View.GONE);
+            // Đoạn thứ 4 (nếu có): đồ vật thực tế cùng dạng hình, hiện bên dưới hình vẽ
+            if (p.length > 3 && !p[3].isEmpty()) {
+                binding.tvVatThat.setText("Giống: " + p[3]);
+                binding.tvVatThat.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvVatThat.setVisibility(View.GONE);
+            }
         } else {
             String h = LessonVisuals.hinh(bai);
             binding.tvHinh.setText(h);
