@@ -41,7 +41,15 @@ public class TracingView extends View {
         net.setStrokeJoin(Paint.Join.ROUND);
     }
 
-    public void setChu(String s) { chu = s; invalidate(); }
+    public void setChu(String s) {
+        chu = s;
+        // Chữ cái (hoa và thường) tô theo kiểu viết tay của vở tập viết; chữ số vẫn dùng kiểu in đậm
+        boolean chuCai = !s.isEmpty() && Character.isLetter(s.charAt(0));
+        Typeface tf = chuCai ? Fonts.chuViet(getContext()) : Fonts.chuHoc(getContext());
+        guide.setTypeface(tf);
+        vienChu.setTypeface(tf);
+        invalidate();
+    }
 
     public void xoa() {
         if (bmNet != null) bmNet.eraseColor(Color.TRANSPARENT);

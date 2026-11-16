@@ -18,7 +18,7 @@ import com.datn.smartkid.data.content.ContentStore;
 import com.datn.smartkid.data.content.ContentStore.Chu;
 import com.datn.smartkid.databinding.FragmentAlphabetBinding;
 import com.datn.smartkid.util.Anim;
-import com.datn.smartkid.util.Fonts;
+import com.datn.smartkid.util.ChuMau;
 import com.datn.smartkid.util.TtsManager;
 
 import java.util.List;
@@ -45,7 +45,6 @@ public class AlphabetFragment extends Fragment {
         tts = new TtsManager(requireContext());
         binding.btnQuayLai.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).popBackStack());
-        binding.tvChuLon.setTypeface(Fonts.chuHoc(requireContext()));   // chữ kiểu sách tập đọc
         binding.theChu.setOnClickListener(v -> { if (chuDangChon != null) doc(chuDangChon); });
 
         List<Chu> ds = ContentStore.get(requireContext()).chu;           // đã sắp đúng thứ tự bảng chữ cái
@@ -60,9 +59,8 @@ public class AlphabetFragment extends Fragment {
 
     private TextView taoO(Chu c) {
         TextView o = new TextView(requireContext());
-        o.setText(c.hoa + " " + c.thuong);
-        o.setTypeface(Fonts.chuHoc(requireContext()));
-        o.setTextSize(28);
+        o.setText(ChuMau.capDoi(requireContext(), c.hoa, c.thuong));   // hoa in đậm + thường viết tay
+        o.setTextSize(32);
         o.setTextColor(0xFF33285A);
         o.setGravity(Gravity.CENTER);
         o.setPadding(0, 0, 0, dp(4));                                    // chừa phần bóng ở đáy
@@ -84,7 +82,7 @@ public class AlphabetFragment extends Fragment {
         oDangChon = o;
         chuDangChon = c;
         o.setBackgroundResource(R.drawable.bg_chunk_amber);
-        binding.tvChuLon.setText(c.hoa + " " + c.thuong);
+        binding.tvChuLon.setText(ChuMau.capDoi(requireContext(), c.hoa, c.thuong));
         binding.tvHinhMau.setText(c.hinh);
         binding.tvTuMau.setText(c.tu);
         Anim.pop(o);

@@ -15,7 +15,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.datn.smartkid.data.content.ContentStore;
 import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.util.ChuMau;
 import com.datn.smartkid.databinding.FragmentTracNghiemBinding;
 import com.datn.smartkid.util.LessonVisuals;
 import com.datn.smartkid.R;
@@ -59,12 +61,17 @@ public class TracNghiemFragment extends BaseLessonFragment {
 
         hienHinh(bai);
         if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
+        capNhatTheHinh();
 
         List<String> ds = new ArrayList<>(Arrays.asList(bai.luaChon.split(",")));
         Collections.shuffle(ds);
         for (int i = 0; i < ds.size(); i++) {
             String lc = ds.get(i);
-            String nhan = LessonVisuals.nhan(requireContext(), lc);
+            ContentStore.Chu chu = ContentStore.get(requireContext()).chuTheoHoa(lc);
+            // Chữ cái: hiện hoa in đậm + thường viết tay (Aa, Ăă...); còn lại: màu, hình, số, emoji
+            CharSequence nhan = chu != null
+                    ? ChuMau.capDoi(requireContext(), chu.hoa, chu.thuong)
+                    : LessonVisuals.nhan(requireContext(), lc);
             TextView btn = new TextView(requireContext());
             btn.setText(nhan);
             btn.setTypeface(Fonts.bold(requireContext()));
@@ -106,6 +113,16 @@ public class TracNghiemFragment extends BaseLessonFragment {
             binding.tvHinh.setTextSize(h.length() > 14 ? 34 : 72);
             binding.tvHinh.setVisibility(h.isEmpty() ? View.GONE : View.VISIBLE);
         }
+    }
+
+    /** Ẩn thẻ trắng phía trên khi bài không có gì để hiện (vd bài "Chạm vào chữ A"). */
+    private void capNhatTheHinh() {
+        ViewGroup the = binding.theHinh;
+        boolean co = false;
+        for (int i = 0; i < the.getChildCount(); i++) {
+            if (the.getChildAt(i).getVisibility() == View.VISIBLE) { co = true; break; }
+        }
+        the.setVisibility(co ? View.VISIBLE : View.GONE);
     }
 
     /** Bài đếm: bé chạm từng hình để đếm, mỗi lần chạm đọc to số thứ tự. */
