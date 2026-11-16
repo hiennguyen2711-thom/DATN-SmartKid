@@ -19,7 +19,9 @@ public final class ContentStore {
 
     public static class Chu { public String ma, hoa, thuong, doc, tu, hinh; public int capDo; }
     public static class Mau { public String ma, ten, hex; public int capDo; public final List<String> vat = new ArrayList<>(); }
-    public static class Hinh { public String ma, ten, hex; public int capDo; }
+    /** Đồ vật thực tế có dạng một hình học: e = emoji, ten = tên gọi. */
+    public static class Vat { public String e, ten; }
+    public static class Hinh { public String ma, ten, hex; public int capDo; public final List<Vat> vat = new ArrayList<>(); }
     /** Một nét vẽ: t = oval|circle|rect|poly|l|d, v = các số đã chuẩn hóa 0..1 */
     public static class Net { public String t; public float[] v; }
     public static class Tranh { public String ma, ten; public int capDo; public final List<Net> shapes = new ArrayList<>(); public final List<Net> decor = new ArrayList<>(); }
@@ -87,6 +89,15 @@ public final class ContentStore {
             Hinh x = new Hinh();
             x.ma = o.getString("ma"); x.ten = o.getString("ten"); x.hex = o.getString("hex");
             x.capDo = o.getInt("capDo");
+            JSONArray vv = o.optJSONArray("vat");
+            if (vv != null) {
+                for (int k = 0; k < vv.length(); k++) {
+                    JSONObject vo = vv.getJSONObject(k);
+                    Vat vt = new Vat();
+                    vt.e = vo.getString("e"); vt.ten = vo.getString("ten");
+                    x.vat.add(vt);
+                }
+            }
             hinh.add(x);
         }
 
@@ -147,14 +158,17 @@ public final class ContentStore {
     public Mau mauTheoMa(String ma) { for (Mau m : mau) if (m.ma.equals(ma)) return m; return null; }
     public Hinh hinhTheoMa(String ma) { for (Hinh h : hinh) if (h.ma.equals(ma)) return h; return null; }
     public Tranh tranhTheoMa(String ma) { for (Tranh t : tranh) if (t.ma.equals(ma)) return t; return null; }
+    public Chu chuTheoHoa(String hoa) { for (Chu c : chu) if (c.hoa.equals(hoa)) return c; return null; }
     public Puzzle puzzleTheoMa(String ma) { for (Puzzle p : puzzle) if (p.ma.equals(ma)) return p; return null; }
 
-    /** Tên tiếng Việt (viết hoa chữ đầu) của mã màu/hình; null nếu không phải màu/hình. */
+    /** Nhãn hiển thị của một mã: tên màu/hình (viết hoa chữ đầu) hoặc cặp hoa-thường của chữ cái; null nếu không phải. */
     public String nhan(String code) {
         Mau m = mauTheoMa(code);
         if (m != null) return hoaDau(m.ten);
         Hinh h = hinhTheoMa(code);
         if (h != null) return hoaDau(h.ten);
+        Chu c = chuTheoHoa(code);                       // chữ cái: hiện cả hoa lẫn thường, vd "Ă ă"
+        if (c != null) return c.hoa + " " + c.thuong;
         return null;
     }
 
