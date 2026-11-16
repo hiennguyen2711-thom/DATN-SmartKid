@@ -1,6 +1,7 @@
 package com.datn.smartkid.ui.parent;
 
 import android.content.Context;
+import android.speech.tts.Voice;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.navigation.NavController;
@@ -22,8 +24,10 @@ import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
+import com.datn.smartkid.util.TtsManager;
 import com.datn.smartkid.util.Ui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -33,6 +37,9 @@ public class CaiDatTab extends ScrollView {
     private final NavController nav;
     private final Runnable khiDoiBe;
     private final LinearLayout cot;
+    private TtsManager tts;                          // chỉ dùng để nghe thử giọng; tạo khi màn hiện, hủy khi màn ẩn
+    private List<Voice> giongs = new ArrayList<>();
+    private TextView tvGiong;
 
     public CaiDatTab(Context c, NavController nav, Runnable khiDoiBe) {
         super(c);
@@ -53,6 +60,40 @@ public class CaiDatTab extends ScrollView {
         return Ui.dp(ctx, v);
     }
 
+    /** Tạo bộ đọc khi cần. Trả về null nếu máy không khởi tạo được: màn Cài đặt vẫn dùng bình thường. */
+    private TtsManager tts() {
+        if (tts == null) {
+            try {
+                TtsManager t = new TtsManager(ctx);
+                tts = t;
+                t.khiSanSang(() -> { giongs = t.giongVi(); capNhatTenGiong(); });
+            } catch (Exception e) {
+                tts = null;
+            }
+        }
+        return tts;
+    }
+
+    /** Đọc câu mẫu; apDung = true khi vừa đổi tốc độ hoặc giọng. */
+    private void phat(boolean apDung) {
+        TtsManager t = tts();
+        if (t == null) return;
+        if (apDung) t.apDung();
+        t.speak(TtsManager.MAU);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        tts();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (tts != null) { tts.shutdown(); tts = null; giongs = new ArrayList<>(); }
+    }
+
     private LinearLayout.LayoutParams rong() {
         return new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -62,6 +103,9 @@ public class CaiDatTab extends ScrollView {
         cot.removeAllViews();
         tieuDe("Giới hạn thời gian mỗi ngày");
         luoiGioiHan();
+
+        tieuDe("Giọng đọc");
+        giongDoc();
 
         tieuDe("Tính năng");
         LinearLayout tinhNang = Ui.panel(ctx);
@@ -112,6 +156,83 @@ public class CaiDatTab extends ScrollView {
         }
     }
 
+    /** Giọng đọc: 3 mức tốc độ, nút đổi giọng (bấm là đổi và nghe luôn), nút nghe thử. */
+    private void giongDoc() {
+        float[] gt = {0.7f, 0.85f, 1.0f};
+        String[] ten = {"Nói chậm", "Vừa", "Nói nhanh"};
+        LinearLayout dong = new LinearLayout(ctx);
+        for (int i = 0; i < gt.length; i++) {
+            float g = gt[i];
+            TextView c = Ui.chip(ctx, ten[i], Math.abs(st.tocDoDoc() - g) < 0.01f, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(dp(3), 0, dp(3), 0);
+            dong.addView(c, lp);
+            c.setOnClickListener(v -> {
+                st.setTocDoDoc(g);
+                phat(true);                        // nghe ngay ở tốc độ mới
+                build();
+            });
+        }
+        LinearLayout.LayoutParams lpDong = rong();
+        lpDong.bottomMargin = dp(8);
+        cot.addView(dong, lpDong);
+
+        LinearLayout g = Ui.panel(ctx);
+        cot.addView(g, rong());
+        tvGiong = Ui.chu(ctx, "Đang tải giọng…", 17, true);
+        g.addView(tvGiong, rong());
+        TextView goiY = Ui.chu(ctx,
+                "Muốn có thêm giọng: Cài đặt điện thoại → Chuyển văn bản thành giọng nói.", 13.5f, false);
+        goiY.setTextColor(Ui.INK_SOFT);
+        LinearLayout.LayoutParams lpY = rong();
+        lpY.topMargin = dp(4);
+        g.addView(goiY, lpY);
+
+        LinearLayout hang = new LinearLayout(ctx);
+        TextView doi = Ui.nut(ctx, "Đổi giọng", Ui.XANH, 16);
+        TextView thu = Ui.nut(ctx, "Nghe thử", Ui.TRANG, 16);
+        LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        l1.rightMargin = dp(6);
+        LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        l2.leftMargin = dp(6);
+        hang.addView(doi, l1);
+        hang.addView(thu, l2);
+        LinearLayout.LayoutParams lpH = rong();
+        lpH.topMargin = dp(10);
+        g.addView(hang, lpH);
+
+        doi.setOnClickListener(v -> doiGiong());
+        thu.setOnClickListener(v -> phat(false));
+        capNhatTenGiong();
+    }
+
+    private int chiSoGiong() {
+        String t = st.giongDoc();
+        for (int i = 0; i < giongs.size(); i++) if (giongs.get(i).getName().equals(t)) return i;
+        return 0;                                      // chưa chọn = giọng đứng đầu danh sách
+    }
+
+    private void capNhatTenGiong() {
+        if (tvGiong == null) return;
+        if (giongs.isEmpty()) { tvGiong.setText("Giọng mặc định của máy"); return; }
+        int i = chiSoGiong();
+        tvGiong.setText("Giọng " + (i + 1) + "/" + giongs.size()
+                + (giongs.get(i).isNetworkConnectionRequired() ? " · cần mạng" : ""));
+    }
+
+    private void doiGiong() {
+        if (giongs.size() < 2) {
+            Toast.makeText(ctx, "Máy chỉ có 1 giọng tiếng Việt. Bạn có thể cài thêm trong cài đặt điện thoại.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        int i = (chiSoGiong() + 1) % giongs.size();
+        st.setGiongDoc(giongs.get(i).getName());
+        phat(true);
+        capNhatTenGiong();
+    }
+
     /** Một dòng công tắc: tên (và chú thích) bên trái, công tắc bên phải; chạm cả dòng để bật/tắt. */
     private void congTac(LinearLayout nhom, String ten, String phu, boolean bat,
                          Consumer<Boolean> khiDoi, boolean coKe) {
@@ -141,6 +262,10 @@ public class CaiDatTab extends ScrollView {
 
         // defStyleAttr = 0: không nhận kiểu mặc định của Material, giữ đúng màu công tắc của app
         SwitchCompat sw = new SwitchCompat(ctx, null, 0);
+        // Không có kiểu mặc định nên textOn/textOff là null; SwitchCompat.onMeasure vẫn dựng chữ từ chúng và bị NPE.
+        // Đặt chuỗi rỗng để đo được bình thường (công tắc không hiện chữ vì showText mặc định là false).
+        sw.setTextOn("");
+        sw.setTextOff("");
         sw.setThumbResource(R.drawable.sk_switch_thumb);
         sw.setTrackResource(R.drawable.sk_switch_track);
         sw.setChecked(bat);
