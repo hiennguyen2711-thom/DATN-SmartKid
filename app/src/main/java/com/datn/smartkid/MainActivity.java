@@ -1,5 +1,7 @@
 package com.datn.smartkid;
 
+import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,6 +24,20 @@ import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
 
 public class MainActivity extends AppCompatActivity {
+    /** Cỡ chữ hệ thống tối đa app chấp nhận: giao diện của bé dựng với kích thước cố định. */
+    private static final float FONT_SCALE_MAX = 1.15f;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        Configuration cfg = base.getResources().getConfiguration();
+        if (cfg.fontScale > FONT_SCALE_MAX) {      // chữ quá to làm nút và bảng bị tràn, lệch chữ
+            Configuration moi = new Configuration(cfg);
+            moi.fontScale = FONT_SCALE_MAX;
+            base = base.createConfigurationContext(moi);
+        }
+        super.attachBaseContext(base);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

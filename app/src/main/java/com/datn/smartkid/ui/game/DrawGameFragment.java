@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
+import com.datn.smartkid.util.Ui;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -20,6 +21,8 @@ import java.io.IOException;
 public class DrawGameFragment extends GameBaseFragment {
     private static final int[] MAU = {0xFF33285A, 0xFFFF7B7B, 0xFFFFCB3D, 0xFF5ED68E, 0xFF6FCBFF, 0xFFA58BFF};
     private DrawView ve;
+    private final View[] cham = new View[MAU.length];
+    private TextView nutTay;
 
     @Override protected String cauHuongDan() { return "Vẽ thật đẹp nhé!"; }
 
@@ -33,47 +36,64 @@ public class DrawGameFragment extends GameBaseFragment {
         ve = new DrawView(requireContext());
         LinearLayout.LayoutParams lpVe = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        lpVe.setMargins(dp(8), dp(8), dp(8), dp(4));
+        lpVe.setMargins(0, 0, 0, dp(8));
         cot.addView(ve, lpVe);
 
-        // Hàng chấm màu
+        // Hàng chấm màu: chấm đang chọn to hơn
         LinearLayout hangMau = new LinearLayout(requireContext());
         hangMau.setGravity(Gravity.CENTER);
         cot.addView(hangMau, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        for (int mau : MAU) {
-            View cham = new View(requireContext());
+        for (int i = 0; i < MAU.length; i++) {
+            int vt = i;
+            View c = new View(requireContext());
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
-            g.setColor(mau);
+            g.setColor(MAU[i]);
             g.setStroke(dp(3), 0xFF33285A);
-            cham.setBackground(g);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
-            lp.setMargins(dp(6), dp(4), dp(6), dp(4));
-            hangMau.addView(cham, lp);
-            cham.setOnClickListener(v -> ve.setMau(mau));
+            c.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
+            lp.setMargins(dp(6), dp(6), dp(6), dp(6));
+            hangMau.addView(c, lp);
+            c.setOnClickListener(v -> chonMau(vt));
+            cham[i] = c;
         }
+        chonMau(0);
 
         // Hàng nút: Tẩy, Xóa, Lưu
         LinearLayout hangNut = new LinearLayout(requireContext());
         cot.addView(hangNut, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        hangNut.addView(nut("Tẩy", R.style.SK_Btn_White, v -> ve.batTay()), lpNut());
-        hangNut.addView(nut("Xóa", R.style.SK_Btn_White, v -> ve.xoa()), lpNut());
-        hangNut.addView(nut("Lưu", R.style.SK_Btn_Green, v -> luu()), lpNut());
+        nutTay = Ui.nut(requireContext(), "Tẩy", Ui.TRANG, 17);
+        nutTay.setOnClickListener(v -> batTay());
+        TextView xoa = Ui.nut(requireContext(), "Xóa", Ui.TRANG, 17);
+        xoa.setOnClickListener(v -> ve.xoa());
+        TextView luu = Ui.nut(requireContext(), "Lưu", Ui.XANH, 17);
+        luu.setOnClickListener(v -> luu());
+        hangNut.addView(nutTay, lpNut());
+        hangNut.addView(xoa, lpNut());
+        hangNut.addView(luu, lpNut());
     }
 
-    private TextView nut(String chu, int style, View.OnClickListener l) {
-        TextView t = new TextView(requireContext(), null, 0, style);
-        t.setText(chu);
-        t.setOnClickListener(l);
-        return t;
+    private void chonMau(int vt) {
+        ve.setMau(MAU[vt]);
+        for (int i = 0; i < cham.length; i++) {
+            cham[i].animate().scaleX(i == vt ? 1.25f : 1f).scaleY(i == vt ? 1.25f : 1f)
+                    .setDuration(120).start();
+        }
+        if (nutTay != null) Ui.doiNen(nutTay, R.drawable.bg_pill_white);
+    }
+
+    private void batTay() {
+        ve.batTay();
+        for (View c : cham) c.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+        Ui.doiNen(nutTay, R.drawable.bg_pill_amber);       // nút Tẩy sáng vàng khi đang tẩy
     }
 
     private LinearLayout.LayoutParams lpNut() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(dp(4), dp(4), dp(4), dp(8));
+        lp.setMargins(dp(4), dp(2), dp(4), dp(2));
         return lp;
     }
 

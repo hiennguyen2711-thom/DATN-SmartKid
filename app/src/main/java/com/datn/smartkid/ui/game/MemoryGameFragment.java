@@ -1,16 +1,18 @@
 package com.datn.smartkid.ui.game;
 
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.Color;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.datn.smartkid.R;
 import com.datn.smartkid.data.content.ContentStore;
 import com.datn.smartkid.util.Anim;
+import com.datn.smartkid.util.Fonts;
 import com.datn.smartkid.util.Sfx;
+import com.datn.smartkid.util.Ui;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,7 +20,7 @@ import java.util.List;
 
 public class MemoryGameFragment extends GameBaseFragment {
     private static final int SO_THE = 16, SO_CAP = 8;
-    private static final int TIM = 0xFFA58BFF, TRANG = 0xFFFFFFFF, XANH = 0xFF5ED68E;
+    private static final int UP = 0, NGUA = 1, DUNG = 2;     // trạng thái một thẻ
 
     private final TextView[] the = new TextView[SO_THE];
     private final String[] ma = new String[SO_THE];    // hai thẻ cùng mã là một cặp
@@ -44,12 +46,16 @@ public class MemoryGameFragment extends GameBaseFragment {
 
         LinearLayout cot = new LinearLayout(requireContext());
         cot.setOrientation(LinearLayout.VERTICAL);
-        cot.setPadding(dp(6), dp(6), dp(6), dp(6));
+        cot.setClipChildren(false);          // thẻ phình to khi nảy không bị cắt ở mép
+        cot.setClipToPadding(false);
+        k.setClipChildren(false);
+        k.setClipToPadding(false);
         k.addView(cot, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         for (int r = 0; r < 4; r++) {
             LinearLayout hang = new LinearLayout(requireContext());
+            hang.setClipChildren(false);
             cot.addView(hang, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             for (int col = 0; col < 4; col++) {
@@ -59,39 +65,55 @@ public class MemoryGameFragment extends GameBaseFragment {
                 TextView t = new TextView(requireContext());
                 t.setGravity(Gravity.CENTER);
                 t.setTextSize(30);
-                t.setTypeface(t.getTypeface(), Typeface.BOLD);
-                t.setTextColor(0xFF33285A);
+                t.setTypeface(Fonts.bold(requireContext()));
+                t.setIncludeFontPadding(false);
+                t.setCameraDistance(8000f * getResources().getDisplayMetrics().density);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
                 lp.setMargins(dp(4), dp(4), dp(4), dp(4));
                 hang.addView(t, lp);
                 the[i] = t;
-                mo(i, false);
+                mo(i, UP);
                 t.setOnClickListener(v -> lat(i));
             }
         }
         capNhat();
     }
 
-    private void sac(TextView t, int mauNen) {
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(16));
-        g.setColor(mauNen);
-        g.setStroke(dp(3), 0xFF33285A);
-        t.setBackground(g);
+    /** Đặt mặt thẻ: úp (dấu ?), ngửa (chữ) hoặc đã đúng (xanh). Đệm đáy 5dp = bóng của thẻ. */
+    private void mo(int i, int trangThai) {
+        TextView t = the[i];
+        t.setPadding(0, 0, 0, dp(5));
+        if (trangThai == UP) {
+            t.setBackgroundResource(R.drawable.bg_flip_violet);
+            t.setText("?");
+            t.setTextColor(Color.WHITE);
+            t.setShadowLayer(1f, 0f, dp(2), Ui.INK);
+        } else {
+            t.setBackgroundResource(trangThai == DUNG ? R.drawable.bg_flip_green : R.drawable.bg_flip_white);
+            t.setText(mat[i]);
+            t.setTextColor(Ui.INK);
+            t.setShadowLayer(0f, 0f, 0f, 0);
+        }
+        t.setPadding(0, 0, 0, dp(5));
     }
 
-    /** ngua = true: hiện chữ; false: úp thẻ (dấu ?). */
-    private void mo(int i, boolean ngua) {
-        the[i].setText(ngua ? mat[i] : "?");
-        sac(the[i], ngua ? TRANG : TIM);
+    /** Xoay thẻ 90 độ, đổi mặt, xoay tiếp 90 độ cho giống lật thẻ thật. */
+    private void xoay(int i, int trangThai) {
+        TextView t = the[i];
+        t.animate().cancel();
+        t.animate().rotationY(90f).setDuration(110).withEndAction(() -> {
+            mo(i, trangThai);
+            t.setRotationY(-90f);
+            t.animate().rotationY(0f).setDuration(110).start();
+        }).start();
     }
 
     private void capNhat() { thongTin("Cặp: " + daTim + "/" + SO_CAP); }
 
     private void lat(int i) {
         if (khoa || xong[i] || i == dangMo) return;
-        mo(i, true);
+        xoay(i, NGUA);
         if (dangMo < 0) { dangMo = i; return; }     // thẻ thứ nhất của lượt
 
         int a = dangMo;                              // thẻ thứ hai: so sánh với thẻ a
@@ -100,10 +122,14 @@ public class MemoryGameFragment extends GameBaseFragment {
             xong[a] = xong[i] = true;
             daTim++;
             Sfx.dung();
-            sac(the[a], XANH);
-            sac(the[i], XANH);
-            Anim.pop(the[a]);
-            Anim.pop(the[i]);
+            khoa = true;                             // đợi thẻ lật xong rồi mới báo đúng
+            handler.postDelayed(() -> {
+                mo(a, DUNG);
+                mo(i, DUNG);
+                Anim.pop(the[a]);
+                Anim.pop(the[i]);
+                khoa = false;
+            }, 260);
             capNhat();
             if (daTim == SO_CAP) {
                 int sao = sai <= 6 ? 3 : (sai <= 12 ? 2 : 1);
@@ -115,7 +141,8 @@ public class MemoryGameFragment extends GameBaseFragment {
             sai++;
             Sfx.sai();
             khoa = true;
-            handler.postDelayed(() -> { mo(a, false); mo(i, false); khoa = false; }, 800);
+            handler.postDelayed(() -> { xoay(a, UP); xoay(i, UP); }, 800);
+            handler.postDelayed(() -> khoa = false, 1050);
         }
     }
 }

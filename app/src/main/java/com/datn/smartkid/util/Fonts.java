@@ -10,11 +10,17 @@ import com.datn.smartkid.R;
 /** Font dùng khi tạo View bằng code. Baloo 2: chữ giao diện. Andika: chữ tập viết (a, g một nét như trong vở). */
 public final class Fonts {
     private Fonts() {}
-    private static Typeface baloo, andika;
+    private static Typeface baloo, balooThuong, andika;
 
     public static Typeface bold(Context c) {
         if (baloo == null) baloo = load(c, R.font.baloo2_bold);
         return baloo;
+    }
+
+    /** Baloo 2 nét thường: chữ phụ, mô tả. */
+    public static Typeface thuong(Context c) {
+        if (balooThuong == null) balooThuong = load(c, R.font.baloo2_regular);
+        return balooThuong;
     }
 
     public static Typeface chuHoc(Context c) {

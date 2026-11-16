@@ -12,8 +12,10 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.ui.game.GameBaseFragment;
+import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.SessionManager;
+import com.datn.smartkid.util.Ui;
 
 public class HetGioFragment extends GameBaseFragment {
 
@@ -30,26 +32,32 @@ public class HetGioFragment extends GameBaseFragment {
         LinearLayout cot = new LinearLayout(requireContext());
         cot.setOrientation(LinearLayout.VERTICAL);
         cot.setGravity(Gravity.CENTER);
+        cot.setPadding(dp(12), dp(8), dp(12), dp(8));
         k.addView(cot, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        TextView trang = new TextView(requireContext());
-        trang.setText("🌙");
-        trang.setTextSize(80);
-        trang.setGravity(Gravity.CENTER);
-        cot.addView(trang);
+        // Mặt trăng nằm trong vòng tròn tím (nền đêm) để nổi bật, canh giữa chính xác
+        FrameLayout vong = new FrameLayout(requireContext());
+        vong.setBackgroundResource(R.drawable.bg_badge_violet);
+        vong.addView(Ui.emoji(requireContext(), "🌙", 60), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        cot.addView(vong, new LinearLayout.LayoutParams(dp(124), dp(124)));
+        Anim.popIn(vong, 100);
 
-        TextView loi = new TextView(requireContext(), null, 0, R.style.SK_Text_Title);
-        loi.setText("Bé nghỉ ngơi nhé! Mai mình chơi tiếp.");
+        TextView loi = Ui.chu(requireContext(), "Bé nghỉ ngơi nhé! Mai mình chơi tiếp.", 24, true);
         loi.setGravity(Gravity.CENTER);
-        loi.setPadding(dp(16), dp(8), dp(16), dp(16));
-        cot.addView(loi);
+        LinearLayout.LayoutParams lpLoi = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpLoi.setMargins(dp(8), dp(22), dp(8), dp(26));
+        cot.addView(loi, lpLoi);
 
-        TextView nut = new TextView(requireContext(), null, 0, R.style.SK_Btn_Green);
-        nut.setText("Dành cho phụ huynh");
+        TextView nut = Ui.nut(requireContext(), "Dành cho phụ huynh", Ui.XANH, 19);
         nut.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.pinFragment));
-        cot.addView(nut);
+        LinearLayout.LayoutParams lpNut = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpNut.setMargins(dp(10), 0, dp(10), 0);
+        cot.addView(nut, lpNut);
 
         tts.speak("Hết giờ chơi rồi, bé nghỉ ngơi nhé");
     }

@@ -1,5 +1,6 @@
 package com.datn.smartkid.util;
 
+import android.animation.ObjectAnimator;
 import android.view.View;
 import android.view.animation.BounceInterpolator;
 import android.view.animation.OvershootInterpolator;
@@ -40,5 +41,14 @@ public final class Anim {
         v.animate().translationY(-18f).setDuration(220).withEndAction(() ->
                 v.animate().translationY(0f).setDuration(420)
                         .setInterpolator(new BounceInterpolator()).start()).start();
+    }
+
+    /** Lắc ngang vài lần: phản hồi khi nhập sai mã PIN. */
+    public static void shake(View v) {
+        float d = 10f * v.getResources().getDisplayMetrics().density;
+        ObjectAnimator a = ObjectAnimator.ofFloat(v, View.TRANSLATION_X,
+                0f, d, -d, d * 0.6f, -d * 0.6f, d * 0.3f, 0f);
+        a.setDuration(380);
+        a.start();
     }
 }

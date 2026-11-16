@@ -1,6 +1,5 @@
 package com.datn.smartkid.ui.game;
 
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -10,6 +9,7 @@ import android.widget.TextView;
 import com.datn.smartkid.R;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.Sfx;
+import com.datn.smartkid.util.Ui;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +18,7 @@ import java.util.Random;
 
 public class RaceGameFragment extends GameBaseFragment {
     private static final int SO_CAU = 8;
+    private static final int CON_DP = 46, DICH_DP = 40;   // bề rộng hộp con vật và hộp cờ đích
     private static final String[] CON = {"🐰", "🐻", "🐱", "🦆"};   // con đầu tiên là của bé
 
     private final Random rd = new Random();
@@ -35,48 +36,45 @@ public class RaceGameFragment extends GameBaseFragment {
     protected void buildGame(FrameLayout k) {
         LinearLayout cot = new LinearLayout(requireContext());
         cot.setOrientation(LinearLayout.VERTICAL);
-        cot.setPadding(dp(8), dp(8), dp(8), dp(8));
         k.addView(cot, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Bốn đường đua
+        // Bốn đường đua, mỗi con ở một hộp riêng; cờ đích ở cuối đường
         for (int i = 0; i < 4; i++) {
             FrameLayout d = new FrameLayout(requireContext());
-            GradientDrawable nen = new GradientDrawable();
-            nen.setCornerRadius(dp(14));
-            nen.setColor(0xFFF0EBFF);
-            d.setBackground(nen);
+            d.setBackgroundResource(R.drawable.bg_lane);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
             lp.setMargins(0, dp(3), 0, dp(3));
             cot.addView(d, lp);
 
-            TextView con = new TextView(requireContext());
-            con.setText(CON[i]);
-            con.setTextSize(30);
-            d.addView(con, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.CENTER_VERTICAL));
+            TextView co = Ui.emoji(requireContext(), "🏁", 22);
+            d.addView(co, new FrameLayout.LayoutParams(dp(DICH_DP), ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.END));
+
+            TextView con = Ui.emoji(requireContext(), CON[i], 28);
+            d.addView(con, new FrameLayout.LayoutParams(dp(CON_DP), ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.START));
             duong[i] = d;
             thu[i] = con;
         }
 
         // Phép tính
-        tvPhepTinh = new TextView(requireContext(), null, 0, R.style.SK_Text_Title);
+        tvPhepTinh = Ui.chu(requireContext(), "", 34, true);
         tvPhepTinh.setGravity(Gravity.CENTER);
-        tvPhepTinh.setTextSize(32);
-        cot.addView(tvPhepTinh, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams lpPT = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpPT.setMargins(0, dp(6), 0, dp(4));
+        cot.addView(tvPhepTinh, lpPT);
 
         // Ba nút đáp án
         LinearLayout hang = new LinearLayout(requireContext());
         cot.addView(hang, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         for (int j = 0; j < 3; j++) {
-            TextView n = new TextView(requireContext(), null, 0, R.style.SK_Btn_White);
-            n.setTextSize(28);
+            TextView n = Ui.nut(requireContext(), "", Ui.TRANG, 28);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(76), 1f);
-            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            lp.setMargins(dp(4), dp(2), dp(4), dp(2));
             hang.addView(n, lp);
             n.setOnClickListener(v -> chon((TextView) v));
             nut[j] = n;
@@ -128,7 +126,7 @@ public class RaceGameFragment extends GameBaseFragment {
     /** Trượt từng con tới vị trí mới = (số bước / tổng số câu) × quãng đường. */
     private void chay() {
         for (int i = 0; i < 4; i++) {
-            float quangDuong = Math.max(0, duong[i].getWidth() - thu[i].getWidth());
+            float quangDuong = Math.max(0, duong[i].getWidth() - thu[i].getWidth() - dp(DICH_DP));
             thu[i].animate().translationX(quangDuong * buoc[i] / SO_CAU).setDuration(600).start();
         }
     }

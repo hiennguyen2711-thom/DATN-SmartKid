@@ -1,14 +1,15 @@
 package com.datn.smartkid.ui.parent;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
-import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
@@ -21,6 +22,7 @@ import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
+import com.datn.smartkid.util.Ui;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -38,100 +40,127 @@ public class CaiDatTab extends ScrollView {
         this.st = new AppSettings(c);
         this.nav = nav;
         this.khiDoiBe = khiDoiBe;
+        setVerticalScrollBarEnabled(false);
+        setOverScrollMode(OVER_SCROLL_NEVER);
         cot = new LinearLayout(c);
         cot.setOrientation(LinearLayout.VERTICAL);
-        cot.setPadding(dp(10), dp(6), dp(10), dp(10));
+        cot.setPadding(dp(2), 0, dp(2), dp(8));
         addView(cot);
         build();
     }
 
     private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density);
+        return Ui.dp(ctx, v);
+    }
+
+    private LinearLayout.LayoutParams rong() {
+        return new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     private void build() {
         cot.removeAllViews();
-        tieuDe("⏱ Giới hạn thời gian mỗi ngày");
-        hangGioiHan();
+        tieuDe("Giới hạn thời gian mỗi ngày");
+        luoiGioiHan();
+
         tieuDe("Tính năng");
-        congTac("Báo cáo AI tự động", st.aiBaoCao(), st::setAiBaoCao);
-        congTac("Trợ lý ảo (câu bé nói sẽ gửi lên máy chủ AI)", st.troLy(), st::setTroLy);
-        congTac("Tiếng bíp đúng / sai", st.amThanh(), v -> { st.setAmThanh(v); Sfx.setBat(v); });
+        LinearLayout tinhNang = Ui.panel(ctx);
+        cot.addView(tinhNang, rong());
+        congTac(tinhNang, "Báo cáo AI tự động", null, st.aiBaoCao(), st::setAiBaoCao, false);
+        congTac(tinhNang, "Trợ lý ảo", "Câu bé nói sẽ được gửi lên máy chủ AI",
+                st.troLy(), st::setTroLy, true);
+        congTac(tinhNang, "Tiếng bíp đúng / sai", null, st.amThanh(),
+                v -> { st.setAmThanh(v); Sfx.setBat(v); }, true);
+
         tieuDe("Bảo mật");
-        nut("Đổi mã PIN", this::doiPin);
+        LinearLayout nutPin = Ui.nutIcon(ctx, "Đổi mã PIN", Ui.TRANG, 17, R.drawable.ic_lock);
+        nutPin.setOnClickListener(v -> doiPin());
+        cot.addView(nutPin, rong());
+
         tieuDe("Hồ sơ bé");
-        LinearLayout ds = new LinearLayout(ctx);
-        ds.setOrientation(LinearLayout.VERTICAL);
-        cot.addView(ds, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout ds = Ui.panel(ctx);
+        cot.addView(ds, rong());
         taiDanhSachBe(ds);
     }
 
     private void tieuDe(String s) {
-        TextView t = new TextView(ctx, null, 0, R.style.SK_Text_Label);
-        t.setText(s);
-        t.setPadding(dp(4), dp(14), dp(4), dp(6));
-        cot.addView(t);
-    }
-
-    private void hangGioiHan() {
-        int[] gt = {15, 30, 45, 60, 0};                  // 0 = không giới hạn
-        String[] ten = {"15 phút", "30 phút", "45 phút", "60 phút", "Không giới hạn"};
-        HorizontalScrollView cuon = new HorizontalScrollView(ctx);
-        cuon.setHorizontalScrollBarEnabled(false);
-        LinearLayout hang = new LinearLayout(ctx);
-        cuon.addView(hang);
-        for (int i = 0; i < gt.length; i++) {
-            int g = gt[i];
-            TextView c = new TextView(ctx, null, 0, R.style.SK_Text_Label);
-            c.setText(ten[i]);
-            c.setTextSize(15);
-            c.setBackgroundResource(st.gioiHanPhut() == g
-                    ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
-            c.setPadding(dp(16), dp(6), dp(16), dp(14));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(dp(4), 0, dp(4), 0);
-            hang.addView(c, lp);
-            c.setOnClickListener(v -> { st.setGioiHanPhut(g); build(); });
-        }
-        cot.addView(cuon, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-    }
-
-    private void congTac(String ten, boolean bat, Consumer<Boolean> khiDoi) {
-        SwitchCompat sw = new SwitchCompat(ctx);
-        sw.setText(ten);
-        sw.setTextSize(17);
-        sw.setChecked(bat);
-        sw.setPadding(dp(8), dp(10), dp(8), dp(10));
-        sw.setOnCheckedChangeListener((b, v) -> khiDoi.accept(v));
-        cot.addView(sw, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-    }
-
-    private void nut(String ten, Runnable viec) {
-        TextView t = new TextView(ctx, null, 0, R.style.SK_Btn_White);
-        t.setText(ten);
-        t.setTextSize(17);
-        t.setOnClickListener(v -> viec.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(2), 0, dp(6));
+        TextView t = Ui.chu(ctx, s, 18, true);
+        LinearLayout.LayoutParams lp = rong();
+        lp.setMargins(dp(4), dp(16), 0, dp(8));
         cot.addView(t, lp);
     }
 
+    /** Năm mức giới hạn xếp thành lưới 3 cột: hàng trên 3 ô, hàng dưới 1 ô + 1 ô rộng gấp đôi. */
+    private void luoiGioiHan() {
+        int[] gt = {15, 30, 45, 60, 0};                  // 0 = không giới hạn
+        String[] ten = {"15 phút", "30 phút", "45 phút", "60 phút", "Không giới hạn"};
+        float[] trongSo = {1, 1, 1, 1, 2};
+        LinearLayout[] dong = {new LinearLayout(ctx), new LinearLayout(ctx)};
+        for (int i = 0; i < gt.length; i++) {
+            int g = gt[i];
+            TextView c = Ui.chip(ctx, ten[i], st.gioiHanPhut() == g, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, trongSo[i]);
+            lp.setMargins(dp(3), 0, dp(3), 0);
+            dong[i < 3 ? 0 : 1].addView(c, lp);
+            c.setOnClickListener(v -> { st.setGioiHanPhut(g); build(); });
+        }
+        for (LinearLayout d : dong) {
+            LinearLayout.LayoutParams lp = rong();
+            lp.bottomMargin = dp(2);
+            cot.addView(d, lp);
+        }
+    }
+
+    /** Một dòng công tắc: tên (và chú thích) bên trái, công tắc bên phải; chạm cả dòng để bật/tắt. */
+    private void congTac(LinearLayout nhom, String ten, String phu, boolean bat,
+                         Consumer<Boolean> khiDoi, boolean coKe) {
+        if (coKe) {
+            View ke = new View(ctx);
+            ke.setBackgroundColor(0xFFDCD6F4);
+            nhom.addView(ke, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
+        }
+        LinearLayout hang = new LinearLayout(ctx);
+        hang.setGravity(Gravity.CENTER_VERTICAL);
+        hang.setPadding(0, dp(10), 0, dp(10));
+
+        LinearLayout chu = new LinearLayout(ctx);
+        chu.setOrientation(LinearLayout.VERTICAL);
+        chu.addView(Ui.chu(ctx, ten, 17, true));
+        if (phu != null) {
+            TextView p = Ui.chu(ctx, phu, 13.5f, false);
+            p.setTextColor(Ui.INK_SOFT);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(2);
+            chu.addView(p, lp);
+        }
+        hang.addView(chu, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // defStyleAttr = 0: không nhận kiểu mặc định của Material, giữ đúng màu công tắc của app
+        SwitchCompat sw = new SwitchCompat(ctx, null, 0);
+        sw.setThumbResource(R.drawable.sk_switch_thumb);
+        sw.setTrackResource(R.drawable.sk_switch_track);
+        sw.setChecked(bat);
+        sw.setOnCheckedChangeListener((b, v) -> khiDoi.accept(v));
+        LinearLayout.LayoutParams lpSw = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpSw.leftMargin = dp(12);
+        hang.addView(sw, lpSw);
+
+        hang.setOnClickListener(v -> sw.toggle());
+        nhom.addView(hang, rong());
+    }
+
     private void doiPin() {
-        new AlertDialog.Builder(ctx)
-                .setTitle("Đổi mã PIN")
-                .setMessage("Mã cũ sẽ bị xóa và bạn tạo mã mới ngay bây giờ.")
-                .setPositiveButton("Tiếp tục", (d, w) -> {
+        Ui.xacNhan(ctx, "Đổi mã PIN", "Mã cũ sẽ bị xóa và bạn tạo mã mới ngay bây giờ.",
+                "Tiếp tục", false, () -> {
                     new PinManager(ctx).xoaPin();
                     nav.navigate(R.id.pinFragment, null,
                             new NavOptions.Builder().setPopUpTo(R.id.phuHuynhFragment, true).build());
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+                });
     }
 
     private void taiDanhSachBe(LinearLayout ds) {
@@ -139,35 +168,41 @@ public class CaiDatTab extends ScrollView {
         AppDatabase.IO.execute(() -> {
             List<HoSoBe> list = db.hoSoBeDao().tatCaSync();
             post(() -> {
-                for (HoSoBe b : list) {
+                for (int i = 0; i < list.size(); i++) {
+                    HoSoBe b = list.get(i);
                     LinearLayout hang = new LinearLayout(ctx);
                     hang.setGravity(Gravity.CENTER_VERTICAL);
-                    int av = Math.max(0, Math.min(b.avatar, Constants.AVATARS.length - 1));
-                    TextView ten = new TextView(ctx, null, 0, R.style.SK_Text_Body);
-                    ten.setText(Constants.AVATARS[av] + " " + b.ten);
-                    ten.setTextSize(18);
-                    hang.addView(ten, new LinearLayout.LayoutParams(
-                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                    TextView xoa = new TextView(ctx, null, 0, R.style.SK_Btn_White);
-                    xoa.setText("Xóa");
-                    xoa.setTextSize(15);
+
+                    ImageView av = Ui.icon(ctx, Constants.avatar(b.avatar));
+                    hang.addView(av, new LinearLayout.LayoutParams(dp(46), dp(46)));
+
+                    TextView ten = Ui.chu(ctx, b.ten, 18, true);
+                    ten.setMaxLines(1);
+                    ten.setEllipsize(TextUtils.TruncateAt.END);
+                    LinearLayout.LayoutParams lpTen = new LinearLayout.LayoutParams(
+                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                    lpTen.setMargins(dp(12), 0, dp(8), 0);
+                    hang.addView(ten, lpTen);
+
+                    TextView xoa = Ui.nut(ctx, "Xóa", Ui.DO, 15);
+                    xoa.setMinHeight(dp(46));
+                    xoa.setPadding(dp(18), 0, dp(18), dp(6));
                     xoa.setOnClickListener(v -> hoiXoa(b));
                     hang.addView(xoa, new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                    ds.addView(hang, new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+                    LinearLayout.LayoutParams lp = rong();
+                    lp.bottomMargin = i == list.size() - 1 ? 0 : dp(6);
+                    ds.addView(hang, lp);
                 }
             });
         });
     }
 
     private void hoiXoa(HoSoBe b) {
-        new AlertDialog.Builder(ctx)
-                .setTitle("Xóa hồ sơ " + b.ten + "?")
-                .setMessage("Toàn bộ kết quả học, sao và huy hiệu của bé sẽ mất, không khôi phục được.")
-                .setPositiveButton("Xóa", (d, w) -> xoa(b))
-                .setNegativeButton("Hủy", null)
-                .show();
+        Ui.xacNhan(ctx, "Xóa hồ sơ " + b.ten + "?",
+                "Toàn bộ kết quả học, sao và huy hiệu của bé sẽ mất, không khôi phục được.",
+                "Xóa", true, () -> xoa(b));
     }
 
     private void xoa(HoSoBe b) {

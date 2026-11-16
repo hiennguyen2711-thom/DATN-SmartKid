@@ -1,7 +1,6 @@
 package com.datn.smartkid.ui.game;
 
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.animation.LinearInterpolator;
@@ -9,6 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import com.datn.smartkid.data.content.ContentStore;
+import com.datn.smartkid.util.Fonts;
 import com.datn.smartkid.util.Sfx;
 
 import java.util.ArrayList;
@@ -68,8 +68,10 @@ public class BubbleGameFragment extends GameBaseFragment {
     };
 
     private void thaMotBong() {
-        int w = khung.getWidth(), h = khung.getHeight();
-        if (w == 0) return;
+        // Toạ độ tính theo phần trong đệm của khung để bong bóng không đè lên viền thẻ
+        int w = rongKhung(khung), h = caoKhung(khung);
+        if (w <= 0) return;
+        int pl = khung.getPaddingLeft(), pt = khung.getPaddingTop();
         int kichThuoc = dp(76);
         boolean laDich = rd.nextInt(100) < 40;     // 40% bong mang đúng chữ cần bắn
         ContentStore.Chu c = laDich ? dich : chuCai.get(rd.nextInt(chuCai.size()));
@@ -77,8 +79,10 @@ public class BubbleGameFragment extends GameBaseFragment {
         TextView b = new TextView(requireContext());
         b.setText(c.hoa);
         b.setTextSize(30);
-        b.setTypeface(b.getTypeface(), Typeface.BOLD);
+        b.setTypeface(Fonts.bold(requireContext()));
+        b.setIncludeFontPadding(false);
         b.setTextColor(Color.WHITE);
+        b.setShadowLayer(1f, 0f, dp(2), 0xFF33285A);   // chữ trắng có bóng mực: đọc rõ trên cả bóng vàng
         b.setGravity(Gravity.CENTER);
         GradientDrawable nen = new GradientDrawable();
         nen.setShape(GradientDrawable.OVAL);
@@ -86,8 +90,8 @@ public class BubbleGameFragment extends GameBaseFragment {
         nen.setStroke(dp(3), 0xFF33285A);
         b.setBackground(nen);
         khung.addView(b, new FrameLayout.LayoutParams(kichThuoc, kichThuoc));
-        b.setX(rd.nextInt(Math.max(1, w - kichThuoc)));
-        b.setY(h);                                  // xuất phát ở đáy khung
+        b.setX(pl + rd.nextInt(Math.max(1, w - kichThuoc)));
+        b.setY(pt + h);                             // xuất phát ở đáy phần chơi
 
         b.animate().translationY(-kichThuoc)        // bay lên khỏi mép trên
                 .setDuration(3500 + rd.nextInt(2500))

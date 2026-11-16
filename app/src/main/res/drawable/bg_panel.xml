@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô nền nhạt đặt bên trong thẻ trắng (nhóm cài đặt, bảng tiến độ) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F4F1FF" />
+    <corners android:radius="20dp" />
+    <stroke android:width="2dp" android:color="#DCD6F4" />
+</shape>
