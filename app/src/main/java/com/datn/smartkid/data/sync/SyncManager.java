@@ -131,12 +131,48 @@ public final class SyncManager {
         }
     }
 
-    /** Đăng xuất: dữ liệu trên máy vẫn giữ nguyên, chỉ ngắt liên kết với tài khoản. */
-    public static void dangXuat(Context c) {
+    /**
+     * Đăng xuất an toàn: đồng bộ lần cuối lên tài khoản, rồi xóa hồ sơ bé và cài đặt phụ huynh khỏi máy.
+     * Hồ sơ bé thuộc về tài khoản nên máy không được mang chúng sang một email khác.
+     * Cần có mạng; nếu lưu lần cuối không thành công thì KHÔNG đăng xuất và KHÔNG xóa gì, tránh mất dữ liệu.
+     */
+    public static void dangXuat(Context c, KetQua kq) {
+        final Context app = c.getApplicationContext();
+        if (!daDangNhap()) { tra(kq, true, "Đã đăng xuất."); return; }
+        if (!coMang(app)) {
+            tra(kq, false, "Cần có mạng để đăng xuất: app phải lưu lần cuối lên tài khoản trước khi xóa dữ liệu trên máy.");
+            return;
+        }
+        if (!DANG_CHAY.compareAndSet(false, true)) {
+            tra(kq, false, "Đang đồng bộ, vui lòng thử lại sau ít giây.");
+            return;
+        }
         MAIN.removeCallbacks(LICH);
-        try { FirebaseAuth.getInstance().signOut(); } catch (Exception ignored) { }
-        SharedPreferences sp = sp(c);
-        SharedPreferences.Editor e = sp.edit().remove(K_UID).remove(K_LAN_CUOI);
+        SYNC.execute(() -> {
+            try {
+                chay(app);                                   // lưu lần cuối; lỗi ở đây thì dừng, chưa xóa gì
+                xoaDuLieuMay(app);
+                try { FirebaseAuth.getInstance().signOut(); } catch (Exception ignored) { }
+                tra(kq, true, "Đã đăng xuất. Dữ liệu trên máy đã được xóa, vẫn còn trên tài khoản.");
+            } catch (Exception e) {
+                Log.e(TAG, "Đăng xuất lỗi", e);
+                tra(kq, false, "Chưa lưu được dữ liệu lên tài khoản nên chưa đăng xuất. Hãy thử lại khi mạng ổn định.");
+            } finally {
+                DANG_CHAY.set(false);
+            }
+        });
+    }
+
+    /** Xóa hồ sơ bé (kết quả, huy hiệu... xóa theo nhờ CASCADE), mã PIN, cài đặt phụ huynh và các mốc đồng bộ. */
+    private static void xoaDuLieuMay(Context app) {
+        AppDatabase db = AppDatabase.getInstance(app);
+        for (HoSoBe b : db.hoSoBeDao().tatCaSync()) db.hoSoBeDao().xoaTheoId(b.id);
+        new SessionManager(app).setCurrentBeId(-1);
+        SharedPreferences sp = sp(app);
+        SharedPreferences.Editor e = sp.edit()
+                .remove(K_UID).remove(K_LAN_CUOI).remove(K_XOA_CHO).remove(K_CAI_DAT)
+                .remove("pin_hash").remove("pin_salt").remove("pin_sai").remove("pin_khoa_den")
+                .remove("gioi_han_phut").remove("ai_bao_cao").remove("tro_ly").remove("tts_toc_do");
         for (String k : new ArrayList<>(sp.getAll().keySet())) if (k.startsWith(MOC)) e.remove(k);
         e.apply();
     }

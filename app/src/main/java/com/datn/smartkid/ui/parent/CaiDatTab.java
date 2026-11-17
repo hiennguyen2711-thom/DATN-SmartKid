@@ -347,10 +347,21 @@ public class CaiDatTab extends ScrollView {
             });
         });
         thoat.setOnClickListener(v -> Ui.xacNhan(ctx, "Đăng xuất?",
-                "Dữ liệu trên máy này vẫn giữ nguyên. Đăng nhập lại là đồng bộ tiếp.",
-                "Đăng xuất", false, () -> {
-                    SyncManager.dangXuat(ctx);
-                    build();
+                "Dữ liệu các bé sẽ được lưu lên tài khoản rồi xóa khỏi máy này. "
+                        + "Đăng nhập lại bằng email này là có lại đầy đủ.",
+                "Đăng xuất", true, () -> {
+                    if (dangXuLy) return;
+                    dangXuLy = true;
+                    Toast.makeText(ctx, "Đang lưu lần cuối…", Toast.LENGTH_SHORT).show();
+                    SyncManager.dangXuat(ctx, (ok, tb) -> {
+                        dangXuLy = false;
+                        Toast.makeText(ctx, tb, Toast.LENGTH_LONG).show();
+                        if (!ok) return;
+                        try {                               // máy đã sạch: quay về chọn hồ sơ
+                            nav.navigate(R.id.profileFragment, null,
+                                    new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
+                        } catch (IllegalArgumentException ignored) { }
+                    });
                 }));
     }
 
