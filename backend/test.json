@@ -1,0 +1,8 @@
+{
+  "tuanNay": { "soBai": 12, "tongSao": 30, "phutHoc": 40 },
+  "theoKyNang": [
+    { "kyNang": "CHU", "soBai": 8, "diemTB": 70, "saiTB": 1.5, "giayTB": 40 },
+    { "kyNang": "SO", "soBai": 4, "diemTB": 90, "saiTB": 0.2, "giayTB": 22 }
+  ],
+  "baiHaySai": ["Tô chữ C", "Tô chữ O"]
+}

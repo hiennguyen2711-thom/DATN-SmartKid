@@ -10,10 +10,12 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
 import com.datn.smartkid.data.local.dao.BaiHocDao;
+import com.datn.smartkid.data.local.dao.BaoCaoAIDao;
 import com.datn.smartkid.data.local.dao.BePhanThuongDao;
 import com.datn.smartkid.data.local.dao.HoSoBeDao;
 import com.datn.smartkid.data.local.dao.KetQuaGameDao;
 import com.datn.smartkid.data.local.dao.KetQuaHocDao;
+import com.datn.smartkid.data.local.dao.LichSuHoiThoaiDao;
 import com.datn.smartkid.data.local.dao.PhanThuongDao;
 import com.datn.smartkid.data.local.dao.TienDoBaiDao;
 import com.datn.smartkid.data.local.entity.BaiHoc;
@@ -42,6 +44,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract KetQuaGameDao ketQuaGameDao();
     public abstract PhanThuongDao phanThuongDao();
     public abstract BePhanThuongDao bePhanThuongDao();
+    public abstract BaoCaoAIDao baoCaoAIDao();
+    public abstract LichSuHoiThoaiDao lichSuHoiThoaiDao();
 
     /** 5 -> 6: thêm uid + capNhat cho hồ sơ bé; bé đã có sẵn được cấp uid ngẫu nhiên, không mất dữ liệu. */
     static final Migration MIGRATION_5_6 = new Migration(5, 6) {

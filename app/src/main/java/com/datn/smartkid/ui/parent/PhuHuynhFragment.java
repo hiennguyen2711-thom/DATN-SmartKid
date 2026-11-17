@@ -118,39 +118,13 @@ public class PhuHuynhFragment extends GameBaseFragment {
         View v;
         if (i == 0) v = new TongQuanTab(requireContext(), beXem);
         else if (i == 1) v = taoTabAI();
-        else v = new CaiDatTab(requireContext(),
-                    NavHostFragment.findNavController(this), this::taiBe);
+        else v = new CaiDatTab(requireContext(), NavHostFragment.findNavController(this), beXem, this::taiBe);
         noiDung.addView(v, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     // Giai đoạn 9 sẽ thay thân hàm này bằng: return new BaoCaoTab(requireContext(), beXem);
     private View taoTabAI() {
-        LinearLayout o = new LinearLayout(requireContext());
-        o.setOrientation(LinearLayout.VERTICAL);
-        o.setGravity(Gravity.CENTER);
-        o.setPadding(dp(20), dp(16), dp(20), dp(16));
-
-        ImageView hinh = Ui.icon(requireContext(), R.drawable.ic_sparkle);
-        o.addView(hinh, new LinearLayout.LayoutParams(dp(76), dp(76)));
-        Anim.popIn(hinh, 0);
-
-        TextView t = Ui.chu(requireContext(), "Báo cáo AI", 22, true);
-        t.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpT = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpT.topMargin = dp(10);
-        o.addView(t, lpT);
-
-        TextView m = Ui.chu(requireContext(),
-                "Nhận xét tự động về quá trình học của bé sẽ hiện ở đây. Tính năng sắp ra mắt!",
-                16, false);
-        m.setTextColor(Ui.INK_SOFT);
-        m.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpM = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpM.topMargin = dp(6);
-        o.addView(m, lpM);
-        return o;
+        return new BaoCaoTab(requireContext(), beXem);
     }
 }

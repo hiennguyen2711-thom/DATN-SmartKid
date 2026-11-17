@@ -53,4 +53,23 @@ public interface KetQuaHocDao {
 
     @Query("SELECT COALESCE(SUM(thoiGianGiay), 0) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
     int giayTu(int beId, long tu);
+    class ThongKeKyNang {
+        public String kyNang;
+        public int soBai;
+        public double diemTB, saiTB, giayTB;
+    }
+
+    @Query("SELECT b.kyNang AS kyNang, COUNT(DISTINCT k.baiHocId) AS soBai, " +
+            "AVG(k.diem) AS diemTB, AVG(k.soLanSai) AS saiTB, AVG(k.thoiGianGiay) AS giayTB " +
+            "FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId AND k.thoiDiem >= :tu GROUP BY b.kyNang")
+    List<ThongKeKyNang> thongKeTu(int beId, long tu);
+
+    @Query("SELECT b.tieuDe FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId AND k.thoiDiem >= :tu GROUP BY b.id " +
+            "HAVING SUM(k.soLanSai) > 0 ORDER BY SUM(k.soLanSai) DESC LIMIT 3")
+    List<String> baiHaySaiTu(int beId, long tu);
+
+    @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
+    int soLuotTu(int beId, long tu);
 }

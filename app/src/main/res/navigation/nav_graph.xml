@@ -68,4 +68,6 @@
         android:name="com.datn.smartkid.ui.parent.PhuHuynhFragment" />
     <fragment android:id="@+id/hetGioFragment"
         android:name="com.datn.smartkid.ui.parent.HetGioFragment" />
+    <fragment android:id="@+id/troLyFragment"
+        android:name="com.datn.smartkid.ui.assistant.TroLyFragment" />
 </navigation>

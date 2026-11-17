@@ -9,7 +9,6 @@ import android.util.TypedValue;
 import android.text.InputType;
 import android.graphics.Paint;
 import android.content.Context;
-import android.speech.tts.Voice;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -27,6 +26,7 @@ import androidx.navigation.NavOptions;
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
+import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
@@ -36,6 +36,7 @@ import com.datn.smartkid.util.TtsManager;
 import com.datn.smartkid.util.Ui;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -44,15 +45,17 @@ public class CaiDatTab extends ScrollView {
     private final AppSettings st;
     private final NavController nav;
     private final Runnable khiDoiBe;
+    private final int beId;
     private final LinearLayout cot;
     private TtsManager tts;                          // chỉ dùng để nghe thử giọng; tạo khi màn hiện, hủy khi màn ẩn
     private List<Voice> giongs = new ArrayList<>();
     private TextView tvGiong;
 
-    public CaiDatTab(Context c, NavController nav, Runnable khiDoiBe) {
+    public CaiDatTab(Context c, NavController nav, int beId, Runnable khiDoiBe) {
         super(c);
         this.ctx = c;
         this.st = new AppSettings(c);
+        this.beId = beId;
         this.nav = nav;
         this.khiDoiBe = khiDoiBe;
         setVerticalScrollBarEnabled(false);
@@ -116,22 +119,14 @@ public class CaiDatTab extends ScrollView {
         giongDoc();
 
         tieuDe("Tính năng");
-        LinearLayout tinhNang = Ui.panel(ctx);
-        cot.addView(tinhNang, rong());
-        congTac(tinhNang, "Báo cáo AI tự động", null, st.aiBaoCao(), st::setAiBaoCao, false);
-        congTac(tinhNang, "Trợ lý ảo", "Câu bé nói sẽ được gửi lên máy chủ AI",
-                st.troLy(), st::setTroLy, true);
-        congTac(tinhNang, "Tiếng bíp đúng / sai", null, st.amThanh(),
-                v -> { st.setAmThanh(v); Sfx.setBat(v); }, true);
-
+        congTac("Bật báo cáo AI ", st.aiBaoCao(), st::setAiBaoCao);
+        congTac("Trợ lý ảo (câu bé nói sẽ gửi lên máy chủ AI)", st.troLy(), st::setTroLy);
+        congTac("Tiếng bíp đúng / sai", st.amThanh(), v -> { st.setAmThanh(v); Sfx.setBat(v); });
         tieuDe("Bảo mật");
-        LinearLayout nutPin = Ui.nutIcon(ctx, "Đổi mã PIN", Ui.TRANG, 17, R.drawable.ic_lock);
-        nutPin.setOnClickListener(v -> doiPin());
-        cot.addView(nutPin, rong());
-
-        tieuDe("Tài khoản & đồng bộ");
-        veDongBo();
-
+        nut("Đổi mã PIN", this::doiPin);
+        tieuDe("Trợ lý ảo");
+        nut("Xem lịch sử trò chuyện", this::xemLichSu);
+        nut("Xóa lịch sử trò chuyện", this::hoiXoaLichSu);
         tieuDe("Hồ sơ bé");
         LinearLayout ds = Ui.panel(ctx);
         cot.addView(ds, rong());
@@ -541,5 +536,35 @@ public class CaiDatTab extends ScrollView {
                 }
             });
         });
+    }
+    private void xemLichSu() {
+        AppDatabase db = AppDatabase.getInstance(ctx);
+        AppDatabase.IO.execute(() -> {
+            List<LichSuHoiThoai> ds = db.lichSuHoiThoaiDao().ganNhat(beId, 20);
+            Collections.reverse(ds);                      // cũ trước, mới sau
+            List<String> dong = new ArrayList<>();
+            for (LichSuHoiThoai m : ds) {
+                String ai = m.vaiTro.equals("BE") ? "Bé: " : "Trợ lý: ";
+                // Nội dung đã bị lọc thì không hiện lại nguyên văn
+                dong.add(ai + (m.biLoc ? "[nội dung đã được lọc]" : m.noiDung));
+            }
+            String sep = System.lineSeparator() + System.lineSeparator();
+            String noiDung = dong.isEmpty() ? "Chưa có cuộc trò chuyện nào." : TextUtils.join(sep, dong);
+            post(() -> new AlertDialog.Builder(ctx)
+                    .setTitle("Lịch sử trò chuyện")
+                    .setMessage(noiDung)
+                    .setPositiveButton("Đóng", null)
+                    .show());
+        });
+    }
+
+    private void hoiXoaLichSu() {
+        new AlertDialog.Builder(ctx)
+                .setTitle("Xóa lịch sử trò chuyện?")
+                .setMessage("Toàn bộ cuộc trò chuyện của bé với trợ lý sẽ bị xóa.")
+                .setPositiveButton("Xóa", (d, w) -> AppDatabase.IO.execute(() ->
+                        AppDatabase.getInstance(ctx).lichSuHoiThoaiDao().xoaTheoBe(beId)))
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 }

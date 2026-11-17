@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.FragmentHomeBinding;
 import com.datn.smartkid.util.Anim;
+import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
 public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
@@ -57,6 +59,14 @@ public class HomeFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.gameMenuFragment));
         binding.btnHuyHieu.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.huyHieuFragment));
+        binding.imgMascot.setOnClickListener(v -> {
+            if (new AppSettings(requireContext()).troLy()) {
+                NavHostFragment.findNavController(this).navigate(R.id.troLyFragment);
+            } else {
+                Toast.makeText(requireContext(),
+                        "Nhờ bố mẹ bật Trợ lý ảo trong Khu vực phụ huynh nhé", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void moKyNang(String kyNang) {
