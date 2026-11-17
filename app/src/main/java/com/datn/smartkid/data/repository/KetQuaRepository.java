@@ -1,5 +1,6 @@
 package com.datn.smartkid.data.repository;
 
+import com.datn.smartkid.data.sync.SyncManager;
 import android.app.Application;
 
 import androidx.lifecycle.LiveData;
@@ -16,8 +17,10 @@ import java.util.List;
 public class KetQuaRepository {
     private final KetQuaHocDao dao;
     private final TienDoBaiDao tienDoDao;
+    private final Application app;
 
     public KetQuaRepository(Application app) {
+        this.app = app;
         AppDatabase db = AppDatabase.getInstance(app);
         dao = db.ketQuaHocDao();
         tienDoDao = db.tienDoBaiDao();
@@ -40,6 +43,7 @@ public class KetQuaRepository {
                 t.baiHocId = kq.baiHocId;
             }
             tienDoDao.luu(Sm2.capNhat(t, kq.soLanSai, tong));
+            SyncManager.lenLich(app);                          // đẩy lên tài khoản (nếu đã đăng nhập)
         });
     }
 }

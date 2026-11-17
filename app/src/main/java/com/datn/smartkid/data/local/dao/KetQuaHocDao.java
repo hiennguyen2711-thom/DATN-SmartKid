@@ -20,6 +20,11 @@ public interface KetQuaHocDao {
 
     @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId")
     int tongLuot(int beId);
+    // Hai truy vấn phục vụ đồng bộ lên server (luồng nền)
+    @Query("SELECT * FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem > :tu ORDER BY thoiDiem")
+    List<KetQuaHoc> tuThoiDiem(int beId, long tu);
+    @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId AND baiHocId = :baiId AND thoiDiem = :td")
+    int dem(int beId, int baiId, long td);
 
     @Query("SELECT k.* FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
             "WHERE k.beId = :beId AND b.kyNang = :ky ORDER BY k.thoiDiem DESC LIMIT 5")

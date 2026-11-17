@@ -1,5 +1,6 @@
 package com.datn.smartkid.ui.profile;
 
+import com.datn.smartkid.data.sync.SyncManager;
 import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -26,6 +27,9 @@ public class ProfileViewModel extends AndroidViewModel {
         HoSoBe be = new HoSoBe();
         be.ten = ten;
         be.avatar = avatar;
-        repo.insert(be, id -> hoSoMoiId.postValue(id));   // postValue: gọi được từ luồng nền
+        repo.insert(be, id -> {
+            hoSoMoiId.postValue(id);   // postValue: gọi được từ luồng nền
+            SyncManager.lenLich(getApplication());
+        });
     }
 }
