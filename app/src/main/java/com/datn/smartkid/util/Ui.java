@@ -277,7 +277,7 @@ public final class Ui {
         o.requestFocus();
     }
 
-    private static AlertDialog hop(Context c, String tieuDe, String noiDung, View them,
+    public static AlertDialog hop(Context c, String tieuDe, String noiDung, View them,
                                    String nhanOk, int loaiOk, Consumer<AlertDialog> khiOk) {
         LinearLayout nen = new LinearLayout(c);
         nen.setOrientation(LinearLayout.VERTICAL);

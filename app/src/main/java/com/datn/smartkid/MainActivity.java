@@ -1,5 +1,6 @@
 package com.datn.smartkid;
 
+import com.datn.smartkid.data.sync.SyncManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -75,11 +76,13 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         findViewById(R.id.nav_host).post(() -> kiemTraGioiHan(false));   // mở lại app lúc đã hết giờ: chặn ngay
         hd.postDelayed(nhip, NHIP_GIAY * 1000L);
+        SyncManager.lenLich(this);         // mở app: kéo dữ liệu mới từ tài khoản (nếu đã đăng nhập)
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        SyncManager.lenLich(this);         // ra nền: đẩy phần chưa kịp đồng bộ
         hd.removeCallbacks(nhip);          // app ra nền thì không đếm giờ
     }
 
