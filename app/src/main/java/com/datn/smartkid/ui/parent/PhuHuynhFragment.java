@@ -117,17 +117,13 @@ public class PhuHuynhFragment extends GameBaseFragment {
         View v;
         if (i == 0) v = new TongQuanTab(requireContext(), beXem);
         else if (i == 1) v = taoTabAI();
-        else v = new CaiDatTab(requireContext(),
-                    NavHostFragment.findNavController(this), this::taiBe);
+        else v = new CaiDatTab(requireContext(), NavHostFragment.findNavController(this), beXem, this::taiBe);
         noiDung.addView(v, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     // Giai đoạn 9 sẽ thay thân hàm này bằng: return new BaoCaoTab(requireContext(), beXem);
     private View taoTabAI() {
-        TextView t = new TextView(requireContext(), null, 0, R.style.SK_Text_Body);
-        t.setText("Báo cáo AI sẽ làm ở giai đoạn 9");
-        t.setGravity(Gravity.CENTER);
-        return t;
+        return new BaoCaoTab(requireContext(), beXem);
     }
 }

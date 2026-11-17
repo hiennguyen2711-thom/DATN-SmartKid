@@ -1,7 +1,11 @@
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
 }
-
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
 android {
     namespace = "com.datn.smartkid"
     compileSdk {
@@ -18,6 +22,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "AI_BASE_URL", "\"${localProps.getProperty("ai.baseUrl", "")}\"")
+        buildConfigField("String", "AI_APP_TOKEN", "\"${localProps.getProperty("ai.appToken", "")}\"")
     }
 
     buildTypes {
@@ -32,6 +38,7 @@ android {
 
     buildFeatures {
         viewBinding = true   // sinh class Binding cho mỗi layout, thay findViewById
+        buildConfig = true
     }
 
     compileOptions {
@@ -41,6 +48,9 @@ android {
 }
 
 dependencies {
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)

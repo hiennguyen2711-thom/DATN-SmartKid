@@ -1,6 +1,7 @@
 package com.datn.smartkid.ui.parent;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
@@ -16,12 +17,15 @@ import androidx.navigation.NavOptions;
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
+import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -30,12 +34,14 @@ public class CaiDatTab extends ScrollView {
     private final AppSettings st;
     private final NavController nav;
     private final Runnable khiDoiBe;
+    private final int beId;
     private final LinearLayout cot;
 
-    public CaiDatTab(Context c, NavController nav, Runnable khiDoiBe) {
+    public CaiDatTab(Context c, NavController nav, int beId, Runnable khiDoiBe) {
         super(c);
         this.ctx = c;
         this.st = new AppSettings(c);
+        this.beId = beId;
         this.nav = nav;
         this.khiDoiBe = khiDoiBe;
         cot = new LinearLayout(c);
@@ -54,11 +60,14 @@ public class CaiDatTab extends ScrollView {
         tieuDe("⏱ Giới hạn thời gian mỗi ngày");
         hangGioiHan();
         tieuDe("Tính năng");
-        congTac("Báo cáo AI tự động", st.aiBaoCao(), st::setAiBaoCao);
+        congTac("Bật báo cáo AI ", st.aiBaoCao(), st::setAiBaoCao);
         congTac("Trợ lý ảo (câu bé nói sẽ gửi lên máy chủ AI)", st.troLy(), st::setTroLy);
         congTac("Tiếng bíp đúng / sai", st.amThanh(), v -> { st.setAmThanh(v); Sfx.setBat(v); });
         tieuDe("Bảo mật");
         nut("Đổi mã PIN", this::doiPin);
+        tieuDe("Trợ lý ảo");
+        nut("Xem lịch sử trò chuyện", this::xemLichSu);
+        nut("Xóa lịch sử trò chuyện", this::hoiXoaLichSu);
         tieuDe("Hồ sơ bé");
         LinearLayout ds = new LinearLayout(ctx);
         ds.setOrientation(LinearLayout.VERTICAL);
@@ -186,5 +195,35 @@ public class CaiDatTab extends ScrollView {
                 }
             });
         });
+    }
+    private void xemLichSu() {
+        AppDatabase db = AppDatabase.getInstance(ctx);
+        AppDatabase.IO.execute(() -> {
+            List<LichSuHoiThoai> ds = db.lichSuHoiThoaiDao().ganNhat(beId, 20);
+            Collections.reverse(ds);                      // cũ trước, mới sau
+            List<String> dong = new ArrayList<>();
+            for (LichSuHoiThoai m : ds) {
+                String ai = m.vaiTro.equals("BE") ? "Bé: " : "Trợ lý: ";
+                // Nội dung đã bị lọc thì không hiện lại nguyên văn
+                dong.add(ai + (m.biLoc ? "[nội dung đã được lọc]" : m.noiDung));
+            }
+            String sep = System.lineSeparator() + System.lineSeparator();
+            String noiDung = dong.isEmpty() ? "Chưa có cuộc trò chuyện nào." : TextUtils.join(sep, dong);
+            post(() -> new AlertDialog.Builder(ctx)
+                    .setTitle("Lịch sử trò chuyện")
+                    .setMessage(noiDung)
+                    .setPositiveButton("Đóng", null)
+                    .show());
+        });
+    }
+
+    private void hoiXoaLichSu() {
+        new AlertDialog.Builder(ctx)
+                .setTitle("Xóa lịch sử trò chuyện?")
+                .setMessage("Toàn bộ cuộc trò chuyện của bé với trợ lý sẽ bị xóa.")
+                .setPositiveButton("Xóa", (d, w) -> AppDatabase.IO.execute(() ->
+                        AppDatabase.getInstance(ctx).lichSuHoiThoaiDao().xoaTheoBe(beId)))
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 }
