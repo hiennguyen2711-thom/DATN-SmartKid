@@ -1,24 +1,23 @@
 package com.datn.smartkid.ui.parent;
 
-import com.datn.smartkid.util.Fonts;
-import com.datn.smartkid.data.sync.SyncManager;
-import androidx.appcompat.app.AlertDialog;
-import android.widget.EditText;
-import android.view.WindowManager;
-import android.util.TypedValue;
-import android.text.InputType;
-import android.graphics.Paint;
 import android.content.Context;
+import android.graphics.Paint;
+import android.speech.tts.Voice;
+import android.text.InputType;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
@@ -27,8 +26,10 @@ import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
 import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
+import com.datn.smartkid.data.sync.SyncManager;
 import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
+import com.datn.smartkid.util.Fonts;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
@@ -109,6 +110,13 @@ public class CaiDatTab extends ScrollView {
         return new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
+    private void nut(String ten, Runnable viec) {
+        TextView n = Ui.nut(ctx, ten, Ui.TRANG, 16);
+        LinearLayout.LayoutParams lp = rong();
+        lp.bottomMargin = dp(8);
+        cot.addView(n, lp);
+        n.setOnClickListener(v -> viec.run());
+    }
 
     private void build() {
         cot.removeAllViews();
@@ -119,9 +127,14 @@ public class CaiDatTab extends ScrollView {
         giongDoc();
 
         tieuDe("Tính năng");
-        congTac("Bật báo cáo AI ", st.aiBaoCao(), st::setAiBaoCao);
-        congTac("Trợ lý ảo (câu bé nói sẽ gửi lên máy chủ AI)", st.troLy(), st::setTroLy);
-        congTac("Tiếng bíp đúng / sai", st.amThanh(), v -> { st.setAmThanh(v); Sfx.setBat(v); });
+        LinearLayout tinhNang = Ui.panel(ctx);
+        cot.addView(tinhNang, rong());
+        congTac(tinhNang, "Bật báo cáo AI", null, st.aiBaoCao(), st::setAiBaoCao, false);
+        congTac(tinhNang, "Trợ lý ảo", "Câu bé nói sẽ được gửi lên máy chủ AI",
+                st.troLy(), st::setTroLy, true);
+        congTac(tinhNang, "Tiếng bíp đúng / sai", null, st.amThanh(),
+                v -> { st.setAmThanh(v); Sfx.setBat(v); }, true);
+
         tieuDe("Bảo mật");
         nut("Đổi mã PIN", this::doiPin);
         tieuDe("Trợ lý ảo");

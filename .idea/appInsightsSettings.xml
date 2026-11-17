@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.datn.smartkid" />
+                  <option name="mobileSdkAppId" value="1:928357062789:android:de9d5727560ac4028a31ec" />
+                  <option name="projectId" value="smartkid-905c2" />
+                  <option name="projectNumber" value="928357062789" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
