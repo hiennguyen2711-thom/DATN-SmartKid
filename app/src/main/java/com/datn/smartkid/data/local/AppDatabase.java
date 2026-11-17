@@ -1,5 +1,8 @@
 package com.datn.smartkid.data.local;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
+import androidx.room.migration.Migration;
+import androidx.annotation.NonNull;
 import android.content.Context;
 
 import androidx.room.Database;
@@ -31,7 +34,7 @@ import java.util.concurrent.Executors;
 @Database(entities = {HoSoBe.class, BaiHoc.class, KetQuaHoc.class, PhanThuong.class,
         BePhanThuong.class, BaoCaoAI.class, LichSuHoiThoai.class, TienDoBai.class,
         KetQuaGame.class},
-        version = 5, exportSchema = false)
+        version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract HoSoBeDao hoSoBeDao();
@@ -44,6 +47,17 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract BaoCaoAIDao baoCaoAIDao();
     public abstract LichSuHoiThoaiDao lichSuHoiThoaiDao();
 
+    /** 5 -> 6: thêm uid + capNhat cho hồ sơ bé; bé đã có sẵn được cấp uid ngẫu nhiên, không mất dữ liệu. */
+    static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE ho_so_be ADD COLUMN uid TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE ho_so_be ADD COLUMN capNhat INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("UPDATE ho_so_be SET uid = lower(hex(randomblob(16))), "
+                    + "capNhat = " + System.currentTimeMillis());
+        }
+    };
+
     public static final ExecutorService IO = Executors.newFixedThreadPool(2);
 
     private static volatile AppDatabase INSTANCE;
@@ -55,6 +69,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     // Bài học KHÔNG còn nạp ở đây nữa: ContentImporter nạp từ assets/noi_dung.json
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "smartkid.db")
+                            .addMigrations(MIGRATION_5_6)
                             .fallbackToDestructiveMigration()
                             .build();
                 }

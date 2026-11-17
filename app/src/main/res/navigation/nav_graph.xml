@@ -30,6 +30,8 @@
 
     <fragment android:id="@+id/lessonListFragment"
         android:name="com.datn.smartkid.ui.lesson.LessonListFragment" />
+    <fragment android:id="@+id/alphabetFragment"
+        android:name="com.datn.smartkid.ui.lesson.AlphabetFragment" />
     <fragment android:id="@+id/tracNghiemFragment"
         android:name="com.datn.smartkid.ui.lesson.TracNghiemFragment" />
     <fragment android:id="@+id/toChuFragment"

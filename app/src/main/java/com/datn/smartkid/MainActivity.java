@@ -1,5 +1,8 @@
 package com.datn.smartkid;
 
+import com.datn.smartkid.data.sync.SyncManager;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,6 +25,20 @@ import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
 
 public class MainActivity extends AppCompatActivity {
+    /** Cỡ chữ hệ thống tối đa app chấp nhận: giao diện của bé dựng với kích thước cố định. */
+    private static final float FONT_SCALE_MAX = 1.15f;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        Configuration cfg = base.getResources().getConfiguration();
+        if (cfg.fontScale > FONT_SCALE_MAX) {      // chữ quá to làm nút và bảng bị tràn, lệch chữ
+            Configuration moi = new Configuration(cfg);
+            moi.fontScale = FONT_SCALE_MAX;
+            base = base.createConfigurationContext(moi);
+        }
+        super.attachBaseContext(base);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,11 +76,13 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         findViewById(R.id.nav_host).post(() -> kiemTraGioiHan(false));   // mở lại app lúc đã hết giờ: chặn ngay
         hd.postDelayed(nhip, NHIP_GIAY * 1000L);
+        SyncManager.lenLich(this);         // mở app: kéo dữ liệu mới từ tài khoản (nếu đã đăng nhập)
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        SyncManager.lenLich(this);         // ra nền: đẩy phần chưa kịp đồng bộ
         hd.removeCallbacks(nhip);          // app ra nền thì không đếm giờ
     }
 

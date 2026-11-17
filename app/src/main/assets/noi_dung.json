@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "chu": [
     {
       "ma": "A",
@@ -8,6 +8,24 @@
       "doc": "a",
       "tu": "ÁO",
       "hinh": "👕",
+      "capDo": 1
+    },
+    {
+      "ma": "AW",
+      "hoa": "Ă",
+      "thuong": "ă",
+      "doc": "á",
+      "tu": "ĂN",
+      "hinh": "🍚",
+      "capDo": 1
+    },
+    {
+      "ma": "AA",
+      "hoa": "Â",
+      "thuong": "â",
+      "doc": "ớ",
+      "tu": "ẤM",
+      "hinh": "🍵",
       "capDo": 1
     },
     {
@@ -38,12 +56,30 @@
       "capDo": 1
     },
     {
+      "ma": "DD",
+      "hoa": "Đ",
+      "thuong": "đ",
+      "doc": "đờ",
+      "tu": "ĐÈN",
+      "hinh": "💡",
+      "capDo": 1
+    },
+    {
       "ma": "E",
       "hoa": "E",
       "thuong": "e",
       "doc": "e",
       "tu": "EM",
       "hinh": "👶",
+      "capDo": 1
+    },
+    {
+      "ma": "EE",
+      "hoa": "Ê",
+      "thuong": "ê",
+      "doc": "ê",
+      "tu": "ẾCH",
+      "hinh": "🐸",
       "capDo": 1
     },
     {
@@ -62,7 +98,7 @@
       "doc": "hờ",
       "tu": "HOA",
       "hinh": "🌸",
-      "capDo": 1
+      "capDo": 2
     },
     {
       "ma": "I",
@@ -71,7 +107,7 @@
       "doc": "i",
       "tu": "ỈN",
       "hinh": "🐷",
-      "capDo": 1
+      "capDo": 2
     },
     {
       "ma": "K",
@@ -80,7 +116,7 @@
       "doc": "ca",
       "tu": "KEM",
       "hinh": "🍦",
-      "capDo": 1
+      "capDo": 2
     },
     {
       "ma": "L",
@@ -89,7 +125,7 @@
       "doc": "lờ",
       "tu": "LÁ",
       "hinh": "🍃",
-      "capDo": 1
+      "capDo": 2
     },
     {
       "ma": "M",
@@ -119,6 +155,24 @@
       "capDo": 2
     },
     {
+      "ma": "OO",
+      "hoa": "Ô",
+      "thuong": "ô",
+      "doc": "ô",
+      "tu": "ỐC",
+      "hinh": "🐌",
+      "capDo": 2
+    },
+    {
+      "ma": "OW",
+      "hoa": "Ơ",
+      "thuong": "ơ",
+      "doc": "ơ",
+      "tu": "ỚT",
+      "hinh": "🌶️",
+      "capDo": 2
+    },
+    {
       "ma": "P",
       "hoa": "P",
       "thuong": "p",
@@ -134,7 +188,7 @@
       "doc": "quờ",
       "tu": "QUẠ",
       "hinh": "🐦",
-      "capDo": 2
+      "capDo": 3
     },
     {
       "ma": "R",
@@ -143,7 +197,7 @@
       "doc": "rờ",
       "tu": "RÙA",
       "hinh": "🐢",
-      "capDo": 2
+      "capDo": 3
     },
     {
       "ma": "S",
@@ -152,7 +206,7 @@
       "doc": "sờ",
       "tu": "SÓC",
       "hinh": "🐿️",
-      "capDo": 2
+      "capDo": 3
     },
     {
       "ma": "T",
@@ -161,7 +215,7 @@
       "doc": "tờ",
       "tu": "TÁO",
       "hinh": "🍎",
-      "capDo": 2
+      "capDo": 3
     },
     {
       "ma": "U",
@@ -170,7 +224,16 @@
       "doc": "u",
       "tu": "ỦNG",
       "hinh": "🥾",
-      "capDo": 2
+      "capDo": 3
+    },
+    {
+      "ma": "UW",
+      "hoa": "Ư",
+      "thuong": "ư",
+      "doc": "ư",
+      "tu": "ƯỚC",
+      "hinh": "🌠",
+      "capDo": 3
     },
     {
       "ma": "V",
@@ -179,7 +242,7 @@
       "doc": "vờ",
       "tu": "VỊT",
       "hinh": "🦆",
-      "capDo": 2
+      "capDo": 3
     },
     {
       "ma": "X",
@@ -194,72 +257,9 @@
       "ma": "Y",
       "hoa": "Y",
       "thuong": "y",
-      "doc": "i",
+      "doc": "i dài",
       "tu": "YẾN",
       "hinh": "🕊️",
-      "capDo": 3
-    },
-    {
-      "ma": "AW",
-      "hoa": "Ă",
-      "thuong": "ă",
-      "doc": "á",
-      "tu": "ĂN",
-      "hinh": "🍚",
-      "capDo": 3
-    },
-    {
-      "ma": "AA",
-      "hoa": "Â",
-      "thuong": "â",
-      "doc": "ớ",
-      "tu": "ẤM",
-      "hinh": "🍵",
-      "capDo": 3
-    },
-    {
-      "ma": "DD",
-      "hoa": "Đ",
-      "thuong": "đ",
-      "doc": "đờ",
-      "tu": "ĐÈN",
-      "hinh": "💡",
-      "capDo": 3
-    },
-    {
-      "ma": "EE",
-      "hoa": "Ê",
-      "thuong": "ê",
-      "doc": "ê",
-      "tu": "ẾCH",
-      "hinh": "🐸",
-      "capDo": 3
-    },
-    {
-      "ma": "OO",
-      "hoa": "Ô",
-      "thuong": "ô",
-      "doc": "ô",
-      "tu": "ỐC",
-      "hinh": "🐌",
-      "capDo": 3
-    },
-    {
-      "ma": "OW",
-      "hoa": "Ơ",
-      "thuong": "ơ",
-      "doc": "ơ",
-      "tu": "ỚT",
-      "hinh": "🌶️",
-      "capDo": 3
-    },
-    {
-      "ma": "UW",
-      "hoa": "Ư",
-      "thuong": "ư",
-      "doc": "ư",
-      "tu": "ƯỚC",
-      "hinh": "🌠",
       "capDo": 3
     }
   ],
@@ -451,49 +451,181 @@
       "ma": "TRON",
       "ten": "hình tròn",
       "hex": "#FF5C5C",
-      "capDo": 1
+      "capDo": 1,
+      "vat": [
+        {
+          "e": "⚽",
+          "ten": "quả bóng"
+        },
+        {
+          "e": "🕐",
+          "ten": "đồng hồ"
+        },
+        {
+          "e": "🍪",
+          "ten": "bánh quy"
+        },
+        {
+          "e": "🌕",
+          "ten": "mặt trăng"
+        }
+      ]
     },
     {
       "ma": "VUONG",
       "ten": "hình vuông",
       "hex": "#3FA7FF",
-      "capDo": 1
+      "capDo": 1,
+      "vat": [
+        {
+          "e": "🎲",
+          "ten": "con xúc xắc"
+        },
+        {
+          "e": "🧊",
+          "ten": "viên đá"
+        },
+        {
+          "e": "🎁",
+          "ten": "hộp quà"
+        },
+        {
+          "e": "🧇",
+          "ten": "bánh tổ ong"
+        }
+      ]
     },
     {
       "ma": "TAM_GIAC",
       "ten": "hình tam giác",
       "hex": "#2EC4B6",
-      "capDo": 1
+      "capDo": 1,
+      "vat": [
+        {
+          "e": "🍕",
+          "ten": "miếng bánh pizza"
+        },
+        {
+          "e": "🧀",
+          "ten": "miếng pho mát"
+        },
+        {
+          "e": "⛺",
+          "ten": "cái lều"
+        },
+        {
+          "e": "🎄",
+          "ten": "cây thông"
+        }
+      ]
     },
     {
       "ma": "CHU_NHAT",
       "ten": "hình chữ nhật",
       "hex": "#FF9800",
-      "capDo": 2
+      "capDo": 2,
+      "vat": [
+        {
+          "e": "🚪",
+          "ten": "cánh cửa"
+        },
+        {
+          "e": "📱",
+          "ten": "điện thoại"
+        },
+        {
+          "e": "📖",
+          "ten": "quyển sách"
+        },
+        {
+          "e": "🍫",
+          "ten": "thanh sô cô la"
+        }
+      ]
     },
     {
       "ma": "BAU_DUC",
       "ten": "hình bầu dục",
       "hex": "#9B7BFF",
-      "capDo": 2
+      "capDo": 2,
+      "vat": [
+        {
+          "e": "🥚",
+          "ten": "quả trứng"
+        },
+        {
+          "e": "🍉",
+          "ten": "quả dưa hấu"
+        },
+        {
+          "e": "🏉",
+          "ten": "quả bóng bầu dục"
+        },
+        {
+          "e": "🥔",
+          "ten": "củ khoai tây"
+        }
+      ]
     },
     {
       "ma": "SAO",
       "ten": "ngôi sao",
       "hex": "#FFC93C",
-      "capDo": 2
+      "capDo": 2,
+      "vat": [
+        {
+          "e": "⭐",
+          "ten": "ngôi sao"
+        },
+        {
+          "e": "🌟",
+          "ten": "ngôi sao sáng"
+        },
+        {
+          "e": "🌠",
+          "ten": "sao băng"
+        }
+      ]
     },
     {
       "ma": "TIM",
       "ten": "hình trái tim",
       "hex": "#F44336",
-      "capDo": 2
+      "capDo": 2,
+      "vat": [
+        {
+          "e": "❤️",
+          "ten": "trái tim đỏ"
+        },
+        {
+          "e": "💖",
+          "ten": "trái tim lấp lánh"
+        },
+        {
+          "e": "💝",
+          "ten": "hộp quà trái tim"
+        }
+      ]
     },
     {
       "ma": "THOI",
       "ten": "hình thoi",
       "hex": "#FF7AA2",
-      "capDo": 3
+      "capDo": 3,
+      "vat": [
+        {
+          "e": "💎",
+          "ten": "viên kim cương"
+        },
+        {
+          "e": "🪁",
+          "ten": "con diều"
+        },
+        {
+          "e": "♦️",
+          "ten": "lá bài rô"
+        }
+      ]
     }
   ],
   "tranh": [

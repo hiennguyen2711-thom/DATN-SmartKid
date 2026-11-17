@@ -70,6 +70,16 @@ public abstract class GameBaseFragment extends Fragment {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
+    /** Bề rộng dùng được bên trong khung chơi (đã trừ đệm). */
+    protected int rongKhung(FrameLayout k) {
+        return k.getWidth() - k.getPaddingLeft() - k.getPaddingRight();
+    }
+
+    /** Chiều cao dùng được bên trong khung chơi (đã trừ đệm). */
+    protected int caoKhung(FrameLayout k) {
+        return k.getHeight() - k.getPaddingTop() - k.getPaddingBottom();
+    }
+
     /** Lưu kết quả rồi mở màn Kết quả (dùng lại ResultFragment của bài học). */
     protected void ketThuc(String maGame, int diem, int sao) {
         if (daKetThuc || !isAdded()) return;

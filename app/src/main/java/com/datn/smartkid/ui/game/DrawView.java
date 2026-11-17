@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.drawable.GradientDrawable;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -27,7 +28,15 @@ public class DrawView extends View {
 
     public DrawView(Context c) {
         super(c);
-        day = 8 * c.getResources().getDisplayMetrics().density;
+        float d = c.getResources().getDisplayMetrics().density;
+        day = 8 * d;
+        // Nền trắng bo góc, viền tím nhạt; nét vẽ bị cắt theo góc bo
+        GradientDrawable nen = new GradientDrawable();
+        nen.setColor(Color.WHITE);
+        nen.setCornerRadius(18 * d);
+        nen.setStroke(Math.round(3 * d), 0xFFCFC8F0);
+        setBackground(nen);
+        setClipToOutline(true);
     }
 
     public void setMau(int m) { mau = m; tay = false; }
@@ -38,13 +47,14 @@ public class DrawView extends View {
     /** Chụp bảng vẽ thành ảnh để lưu. */
     public Bitmap chupAnh() {
         Bitmap b = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
-        draw(new Canvas(b));
+        Canvas c = new Canvas(b);
+        c.drawColor(Color.WHITE);                    // ảnh lưu: nền trắng, không có viền bo
+        for (Net n : cacNet) c.drawPath(n.path, n.paint);
         return b;
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        c.drawColor(Color.WHITE);
         for (Net n : cacNet) c.drawPath(n.path, n.paint);
     }
 

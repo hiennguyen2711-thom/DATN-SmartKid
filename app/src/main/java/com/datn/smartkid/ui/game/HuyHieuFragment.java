@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.Space;
 import android.widget.TextView;
@@ -15,6 +16,7 @@ import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.PhanThuong;
 import com.datn.smartkid.util.HuyHieuManager;
 import com.datn.smartkid.util.SessionManager;
+import com.datn.smartkid.util.Ui;
 
 import java.util.List;
 
@@ -38,7 +40,7 @@ public class HuyHieuFragment extends GameBaseFragment {
 
     private void hienThi(FrameLayout k, List<HuyHieuManager.Muc> ds, List<PhanThuong> moi, int sao) {
         k.removeAllViews();
-        thongTin("⭐ " + sao);
+        thongTin(sao + " sao");
 
         ScrollView cuon = new ScrollView(requireContext());
         LinearLayout cot = new LinearLayout(requireContext());
@@ -68,30 +70,36 @@ public class HuyHieuFragment extends GameBaseFragment {
         o.setOrientation(LinearLayout.VERTICAL);
         o.setGravity(Gravity.CENTER);
         o.setBackgroundResource(m.dat ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
-        o.setPadding(dp(8), dp(14), dp(8), dp(20));
+        o.setPadding(dp(8), dp(14), dp(8), dp(14 + 6));        // +6dp bóng đáy của thẻ
+        // Cao bằng nhau trong cùng một hàng dù mô tả dài ngắn khác nhau
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         lp.setMargins(dp(6), dp(6), dp(6), dp(6));
         o.setLayoutParams(lp);
 
-        TextView icon = new TextView(requireContext());
-        icon.setText(m.dat ? m.p.icon : "🔒");
-        icon.setTextSize(44);
+        // Biểu tượng nằm trong hộp riêng; chưa đạt thì dùng ổ khóa vẽ sẵn thay cho emoji
+        if (m.dat) {
+            o.addView(Ui.emoji(requireContext(), m.p.icon, 40), new LinearLayout.LayoutParams(dp(56), dp(56)));
+        } else {
+            ImageView khoa = Ui.icon(requireContext(), R.drawable.ic_lock);
+            khoa.setAlpha(0.55f);
+            khoa.setPadding(dp(8), dp(8), dp(8), dp(8));
+            o.addView(khoa, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        }
 
-        TextView ten = new TextView(requireContext(), null, 0, R.style.SK_Text_Label);
-        ten.setText(m.p.ten);
-        ten.setTextSize(16);
+        TextView ten = Ui.chu(requireContext(), m.p.ten, 16, true);
         ten.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpTen = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpTen.topMargin = dp(4);
+        o.addView(ten, lpTen);
 
-        TextView chiTiet = new TextView(requireContext(), null, 0, R.style.SK_Text_Body);
-        chiTiet.setTextSize(14);
+        TextView chiTiet = Ui.chu(requireContext(), m.dat ? "Đã đạt!" : m.p.moTa + "\n"
+                + Math.min(m.tienDo, m.p.giaTriDieuKien) + "/" + m.p.giaTriDieuKien, 14, false);
+        chiTiet.setTextColor(Ui.INK_SOFT);
         chiTiet.setGravity(Gravity.CENTER);
-        chiTiet.setText(m.dat ? "Đã đạt!" : m.p.moTa + "\n"
-                + Math.min(m.tienDo, m.p.giaTriDieuKien) + "/" + m.p.giaTriDieuKien);
-
-        o.addView(icon);
-        o.addView(ten);
-        o.addView(chiTiet);
+        o.addView(chiTiet, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return o;
     }
 }

@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -14,15 +15,17 @@ import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
 import com.datn.smartkid.ui.game.GameBaseFragment;
+import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.SessionManager;
+import com.datn.smartkid.util.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class PhuHuynhFragment extends GameBaseFragment {
     private final List<HoSoBe> dsBe = new ArrayList<>();
-    private final TextView[] nutTab = new TextView[3];
+    private final LinearLayout[] nutTab = new LinearLayout[3];
     private LinearLayout hangBe;
     private FrameLayout noiDung;
     private int beXem;                 // bé đang được xem số liệu
@@ -39,34 +42,35 @@ public class PhuHuynhFragment extends GameBaseFragment {
         k.addView(cot, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Hàng chip chọn bé (cuộn ngang nếu nhiều bé)
+        // Hàng viên chọn bé (cuộn ngang nếu nhiều bé)
         HorizontalScrollView cuon = new HorizontalScrollView(requireContext());
         cuon.setHorizontalScrollBarEnabled(false);
+        cuon.setOverScrollMode(View.OVER_SCROLL_NEVER);
         hangBe = new LinearLayout(requireContext());
-        hangBe.setPadding(dp(6), dp(8), dp(6), dp(4));
-        cuon.addView(hangBe);
+        cuon.addView(hangBe, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         cot.addView(cuon, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         noiDung = new FrameLayout(requireContext());
-        cot.addView(noiDung, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout.LayoutParams lpND = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        lpND.topMargin = dp(8);
+        cot.addView(noiDung, lpND);
 
-        // Ba nút tab ở dưới cùng
+        // Ba tab ở dưới cùng: biểu tượng trên, nhãn ngắn dưới nên không bao giờ xuống dòng
         LinearLayout hangTab = new LinearLayout(requireContext());
-        cot.addView(hangTab, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        String[] ten = {"📊 Tổng quan", "🤖 Báo cáo AI", "⚙️ Cài đặt"};
+        LinearLayout.LayoutParams lpHT = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpHT.topMargin = dp(6);
+        cot.addView(hangTab, lpHT);
+        int[] icon = {R.drawable.ic_stats, R.drawable.ic_sparkle, R.drawable.ic_sliders};
+        String[] ten = {"Tổng quan", "Báo cáo AI", "Cài đặt"};
         for (int i = 0; i < 3; i++) {
             int vt = i;
-            TextView t = new TextView(requireContext(), null, 0, R.style.SK_Btn_White);
-            t.setText(ten[i]);
-            t.setTextSize(14);
-            t.setPadding(dp(4), dp(8), dp(4), dp(14));
-            t.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(dp(4), dp(4), dp(4), dp(8));
+            LinearLayout t = Ui.tab(requireContext(), icon[i], ten[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(68), 1f);
+            lp.setMargins(dp(3), 0, dp(3), 0);
             hangTab.addView(t, lp);
             t.setOnClickListener(v -> chonTab(vt));
             nutTab[i] = t;
@@ -74,7 +78,7 @@ public class PhuHuynhFragment extends GameBaseFragment {
         taiBe();
     }
 
-    /** Đọc danh sách bé ở luồng nền rồi vẽ lại hàng chip và tab hiện tại. */
+    /** Đọc danh sách bé ở luồng nền rồi vẽ lại hàng viên và tab hiện tại. */
     private void taiBe() {
         AppDatabase db = AppDatabase.getInstance(requireContext());
         View goc = binding.khung;
@@ -96,15 +100,12 @@ public class PhuHuynhFragment extends GameBaseFragment {
     private void veHangBe() {
         hangBe.removeAllViews();
         for (HoSoBe b : dsBe) {
-            TextView c = new TextView(requireContext(), null, 0, R.style.SK_Text_Label);
-            int av = Math.max(0, Math.min(b.avatar, Constants.AVATARS.length - 1));
-            c.setText(Constants.AVATARS[av] + " " + b.ten);
-            c.setTextSize(16);
-            c.setBackgroundResource(b.id == beXem ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
-            c.setPadding(dp(16), dp(6), dp(16), dp(14));
+            // Ảnh đại diện là hình vẽ riêng, tên là chữ riêng: không trộn emoji vào dòng chữ
+            TextView c = Ui.chip(requireContext(), b.ten, b.id == beXem, Constants.avatar(b.avatar));
+            c.setMaxWidth(dp(200));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(dp(4), 0, dp(4), 0);
+            lp.setMargins(dp(2), 0, dp(6), 0);
             hangBe.addView(c, lp);
             c.setOnClickListener(v -> { beXem = b.id; veHangBe(); chonTab(tab); });
         }
@@ -112,7 +113,7 @@ public class PhuHuynhFragment extends GameBaseFragment {
 
     private void chonTab(int i) {
         tab = i;
-        for (int j = 0; j < 3; j++) nutTab[j].setAlpha(j == i ? 1f : 0.6f);
+        for (int j = 0; j < 3; j++) Ui.tabChon(nutTab[j], j == i);
         noiDung.removeAllViews();
         View v;
         if (i == 0) v = new TongQuanTab(requireContext(), beXem);

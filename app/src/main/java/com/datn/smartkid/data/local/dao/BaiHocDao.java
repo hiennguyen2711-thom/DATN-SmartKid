@@ -1,5 +1,6 @@
 package com.datn.smartkid.data.local.dao;
 
+import com.datn.smartkid.data.local.model.IdMa;
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -19,6 +20,7 @@ public interface BaiHocDao {
     @Query("SELECT COUNT(*) FROM bai_hoc") int dem();
     @Query("SELECT * FROM bai_hoc WHERE ma = :ma LIMIT 1") BaiHoc theoMa(String ma);
     @Query("SELECT ma FROM bai_hoc") List<String> tatCaMa();
+    @Query("SELECT id, ma FROM bai_hoc") List<IdMa> idMa();     // đổi id <-> mã khi đồng bộ
     @Query("DELETE FROM bai_hoc WHERE ma IN (:ds)") void xoaTheoMa(List<String> ds);
 
     @Query("SELECT * FROM bai_hoc WHERE kyNang = :ky ORDER BY capDo, thuTu, id")
@@ -29,6 +31,7 @@ public interface BaiHocDao {
 
     @Query("SELECT b.*, " +
             "COALESCE(MAX(k.soSao), 0) as saoTotNhat, " +
+            "COUNT(k.id) as soLanLam, " +
             "COALESCE((SELECT CASE WHEN (SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId) - t.lanCuoi >= t.khoangCach THEN 1 ELSE 0 END " +
             "FROM tien_do_bai t WHERE t.beId = :beId AND t.baiHocId = b.id), 0) as canOn " +
             "FROM bai_hoc b " +

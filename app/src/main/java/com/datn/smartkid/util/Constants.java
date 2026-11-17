@@ -24,6 +24,9 @@ public final class Constants {
 
     public static final String PREFS = "smartkid_prefs";
 
+    /** true = bé phải hoàn thành bài trước thì bài sau mới mở. Đặt false để mở hết bài (khi demo/kiểm thử). */
+    public static final boolean KHOA_BAI_THEO_THU_TU = true;
+
     public static String tenKyNang(String ky) {
         switch (ky) {
             case CHU:  return "Chữ cái";

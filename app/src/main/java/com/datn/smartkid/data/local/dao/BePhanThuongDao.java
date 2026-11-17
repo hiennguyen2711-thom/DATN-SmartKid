@@ -17,4 +17,6 @@ public interface BePhanThuongDao {
 
     @Query("SELECT phanThuongId FROM be_phan_thuong WHERE beId = :beId")
     List<Integer> daDat(int beId);
+    @Query("SELECT * FROM be_phan_thuong WHERE beId = :beId")
+    List<BePhanThuong> tatCa(int beId);       // đầy đủ ngày đạt, dùng khi đồng bộ
 }

@@ -1,5 +1,6 @@
 package com.datn.smartkid.util;
 
+import com.datn.smartkid.data.sync.SyncManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Base64;
@@ -13,8 +14,10 @@ public class PinManager {
     private static final int TOI_DA_SAI = 5;
     private static final long KHOA_MS = 30_000;       // khóa 30 giây
     private final SharedPreferences sp;
+    private final Context app;
 
     public PinManager(Context c) {
+        app = c.getApplicationContext();
         sp = c.getApplicationContext().getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
     }
 
@@ -25,7 +28,9 @@ public class PinManager {
         new SecureRandom().nextBytes(salt);
         String s = Base64.encodeToString(salt, Base64.NO_WRAP);
         sp.edit().putString("pin_salt", s).putString("pin_hash", bam(s, pin))
-                .putInt("pin_sai", 0).remove("pin_khoa_den").apply();
+                .putInt("pin_sai", 0).remove("pin_khoa_den")
+                .putLong(SyncManager.K_CAI_DAT, System.currentTimeMillis()).apply();
+        SyncManager.lenLich(app);                   // mã PIN mới cũng được đồng bộ
     }
 
     public void xoaPin() {
