@@ -1,5 +1,6 @@
 package com.datn.smartkid.ui.profile;
 
+import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,7 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.R;
+import com.datn.smartkid.data.sync.SyncManager;
 import com.datn.smartkid.databinding.FragmentProfileBinding;
+import com.datn.smartkid.ui.parent.DangNhapDialog;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.SessionManager;
 public class ProfileFragment extends Fragment {
@@ -90,10 +93,25 @@ public class ProfileFragment extends Fragment {
         vm.getHoSoMoiId().observe(getViewLifecycleOwner(), id -> {
             if (id != null) chonBe(id.intValue());
         });
+
+        // 5) Phụ huynh đã có tài khoản: đăng nhập để kéo hồ sơ bé về máy này
+        binding.tvDangNhap.setPaintFlags(
+                binding.tvDangNhap.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        binding.tvDangNhap.setOnClickListener(v ->
+                DangNhapDialog.show(requireContext(), false, false, this::capNhatLienKet));
+        capNhatLienKet();
     }
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    /** Đã đăng nhập thì ẩn link và ghi chú; chưa đăng nhập thì hiện. */
+    private void capNhatLienKet() {
+        if (binding == null) return;          // hộp thoại có thể báo xong khi màn đã đóng
+        int vis = SyncManager.daDangNhap() ? View.GONE : View.VISIBLE;
+        binding.tvDangNhap.setVisibility(vis);
+        binding.tvGhiChuSaoLuu.setVisibility(vis);
     }
 
     private void chonBe(int beId) {

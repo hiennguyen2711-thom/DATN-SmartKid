@@ -14,6 +14,7 @@ import androidx.annotation.DrawableRes;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.local.AppDatabase;
+import com.datn.smartkid.data.sync.SyncManager;
 import com.datn.smartkid.ui.widget.PillBar;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.Ngay;
@@ -56,6 +57,20 @@ public class TongQuanTab extends ScrollView {
     private void ve(int bai, int sao, int giay, int[] phanTram) {
         Context c = getContext();
         if (c == null) return;
+
+        // Chưa đăng nhập: nhắc phụ huynh sao lưu
+        if (!SyncManager.daDangNhap()) {
+            LinearLayout nhac = Ui.panel(c);
+            TextView tn = Ui.chu(c, "Tiến độ của bé mới chỉ lưu trên máy này. "
+                    + "Vào tab Cài đặt để đăng nhập hoặc tạo tài khoản và sao lưu.", 14.5f, false);
+            tn.setTextColor(Ui.INK_SOFT);
+            nhac.addView(tn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpN.bottomMargin = dp(10);
+            cot.addView(nhac, lpN);
+        }
 
         // Ba ô số liệu
         LinearLayout hang = new LinearLayout(c);

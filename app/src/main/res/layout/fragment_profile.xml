@@ -55,6 +55,24 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/tvDangNhap"
+            style="@style/SK.Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Phụ huynh đã có tài khoản? Đăng nhập"
+            android:textColor="@color/sk_ink_soft"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/tvCoSan"
             style="@style/SK.Text.Label"
             android:layout_width="wrap_content"
@@ -139,5 +157,16 @@
             android:layout_marginTop="-4dp"
             android:text="Vào học thôi!"
             android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/tvGhiChuSaoLuu"
+            style="@style/SK.Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="Chưa có tài khoản? Cứ cho bé học trước nhé. Bố mẹ có thể sao lưu và đăng nhập sau, trong Khu phụ huynh &gt; Cài đặt."
+            android:textColor="@color/sk_ink_soft"
+            android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>

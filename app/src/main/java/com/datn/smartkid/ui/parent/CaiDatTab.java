@@ -1,16 +1,11 @@
 package com.datn.smartkid.ui.parent;
 
 import android.content.Context;
-import android.graphics.Paint;
 import android.speech.tts.Voice;
-import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -29,7 +24,6 @@ import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.data.sync.SyncManager;
 import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
-import com.datn.smartkid.util.Fonts;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
 import com.datn.smartkid.util.Sfx;
@@ -134,6 +128,9 @@ public class CaiDatTab extends ScrollView {
                 st.troLy(), st::setTroLy, true);
         congTac(tinhNang, "Tiếng bíp đúng / sai", null, st.amThanh(),
                 v -> { st.setAmThanh(v); Sfx.setBat(v); }, true);
+
+        tieuDe("Tài khoản & sao lưu");
+        veDongBo();
 
         tieuDe("Bảo mật");
         nut("Đổi mã PIN", this::doiPin);
@@ -305,15 +302,17 @@ public class CaiDatTab extends ScrollView {
         LinearLayout p = Ui.panel(ctx);
         cot.addView(p, rong());
         if (!SyncManager.daDangNhap()) {
-            TextView m = Ui.chu(ctx, "Đăng nhập bằng email để lưu tiến độ của bé lên máy chủ. "
-                    + "Khi đổi sang điện thoại khác, chỉ cần đăng nhập cùng email là có lại toàn bộ.", 15, false);
+            TextView m = Ui.chu(ctx, "Tiến độ của bé hiện chỉ nằm trên máy này. "
+                    + "Đăng nhập hoặc tạo tài khoản để sao lưu; đổi sang điện thoại khác, "
+                    + "đăng nhập cùng email là có lại toàn bộ.", 15, false);
             m.setTextColor(Ui.INK_SOFT);
             p.addView(m, rong());
             TextView dn = Ui.nut(ctx, "Đăng nhập / Đăng ký", Ui.XANH, 16);
             LinearLayout.LayoutParams lp = rong();
             lp.topMargin = dp(12);
             p.addView(dn, lp);
-            dn.setOnClickListener(v -> hopDangNhap(false));
+            dn.setOnClickListener(v ->
+                    DangNhapDialog.show(ctx, true, false, this::lamMoiSauDongBo));
             return;
         }
         TextView email = Ui.chu(ctx, SyncManager.email(), 17, true);
@@ -378,107 +377,6 @@ public class CaiDatTab extends ScrollView {
         if (!isAttachedToWindow()) return;
         build();
         khiDoiBe.run();
-    }
-
-    private EditText o(String goiY, int kieu) {
-        EditText e = new EditText(ctx);
-        e.setHint(goiY);
-        e.setInputType(kieu);
-        e.setBackgroundResource(R.drawable.bg_input);
-        e.setTypeface(Fonts.bold(ctx));
-        e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        e.setTextColor(Ui.INK);
-        e.setHintTextColor(Ui.INK_SOFT);
-        e.setSingleLine(true);
-        e.setPadding(dp(14), dp(10), dp(14), dp(10));
-        return e;
-    }
-
-    private TextView lienKet(String s) {
-        TextView t = Ui.chu(ctx, s, 15, true);
-        t.setTextColor(Ui.INK_SOFT);
-        t.setGravity(Gravity.CENTER);
-        t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-        t.setPadding(0, dp(8), 0, dp(4));
-        return t;
-    }
-
-    /** Hộp đăng nhập; dangKy = true thì là tạo tài khoản mới. */
-    private void hopDangNhap(boolean dangKy) {
-        LinearLayout f = new LinearLayout(ctx);
-        f.setOrientation(LinearLayout.VERTICAL);
-        EditText email = o("Email của bố mẹ", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        EditText mk = o(dangKy ? "Mật khẩu (ít nhất 6 ký tự)" : "Mật khẩu",
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        f.addView(email, rong());
-        LinearLayout.LayoutParams lpMk = rong();
-        lpMk.topMargin = dp(10);
-        f.addView(mk, lpMk);
-
-        TextView loi = Ui.chu(ctx, "", 14, false);
-        loi.setTextColor(0xFFD32F2F);
-        loi.setVisibility(View.GONE);
-        LinearLayout.LayoutParams lpLoi = rong();
-        lpLoi.topMargin = dp(8);
-        f.addView(loi, lpLoi);
-
-        TextView doiChe = lienKet(dangKy ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký");
-        f.addView(doiChe, rong());
-        TextView quen = null;
-        if (!dangKy) {
-            quen = lienKet("Quên mật khẩu?");
-            f.addView(quen, rong());
-        }
-
-        AlertDialog[] hop = new AlertDialog[1];
-        hop[0] = Ui.hop(ctx, dangKy ? "Tạo tài khoản" : "Đăng nhập", null, f,
-                dangKy ? "Đăng ký" : "Đăng nhập", Ui.XANH, dlg -> {
-                    String em = email.getText().toString().trim();
-                    String pw = mk.getText().toString();
-                    if (em.isEmpty() || pw.isEmpty()) {
-                        loi.setText("Hãy nhập đủ email và mật khẩu.");
-                        loi.setVisibility(View.VISIBLE);
-                        return;
-                    }
-                    if (dangXuLy) return;
-                    dangXuLy = true;
-                    loi.setVisibility(View.GONE);
-                    Toast.makeText(ctx, "Đang xử lý…", Toast.LENGTH_SHORT).show();
-                    SyncManager.KetQua sau = (ok, tb) -> {
-                        dangXuLy = false;
-                        if (ok) {
-                            dlg.dismiss();
-                            Toast.makeText(ctx, tb, Toast.LENGTH_LONG).show();
-                            lamMoiSauDongBo();
-                        } else {
-                            loi.setText(tb);
-                            loi.setVisibility(View.VISIBLE);
-                        }
-                    };
-                    if (dangKy) SyncManager.dangKy(ctx, em, pw, sau);
-                    else SyncManager.dangNhap(ctx, em, pw, sau);
-                });
-        doiChe.setOnClickListener(v -> { hop[0].dismiss(); hopDangNhap(!dangKy); });
-        if (quen != null) {
-            quen.setOnClickListener(v -> {
-                String em = email.getText().toString().trim();
-                if (em.isEmpty()) {
-                    loi.setText("Nhập email trước rồi bấm lại \"Quên mật khẩu\".");
-                    loi.setVisibility(View.VISIBLE);
-                    return;
-                }
-                SyncManager.quenMatKhau(em, (ok, tb) -> {
-                    loi.setText(tb);
-                    loi.setTextColor(ok ? Ui.INK_SOFT : 0xFFD32F2F);
-                    loi.setVisibility(View.VISIBLE);
-                });
-            });
-        }
-        if (hop[0].getWindow() != null) {
-            hop[0].getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        }
-        hop[0].show();
-        email.requestFocus();
     }
 
     private void doiPin() {
