@@ -11,12 +11,15 @@ public final class Constants {
     public static final String MAU = "MAU";
     public static final String HINH = "HINH";
 
-    // Avatar bé: lưu CHỈ SỐ (0..5) trong DB, hiển thị bằng hình vẽ trong drawable
-    public static final String[] AVATARS = {"🐰", "🐻", "🐱", "🐶", "🦊", "🐼"};
+    // Avatar bé: lưu CHỈ SỐ (0..9) trong DB, hiển thị bằng hình vẽ trong drawable
+    public static final String[] AVATARS = {"🦁", "🦉", "🐻", "🐰", "🐘", "🦊", "🐵", "🐧", "🦖", "🐱"};
     public static final int[] AVATAR_RES = {
-            R.drawable.av_tho, R.drawable.av_gau, R.drawable.av_meo,
-            R.drawable.av_cho, R.drawable.av_cao, R.drawable.av_panda};
-    public static final String[] AVATAR_TEN = {"Thỏ", "Gấu", "Mèo", "Chó", "Cáo", "Gấu trúc"};
+            R.drawable.av_lion, R.drawable.av_owl, R.drawable.av_bear,
+            R.drawable.av_rabbit, R.drawable.av_elephant, R.drawable.av_fox,
+            R.drawable.av_monkey, R.drawable.av_penguin, R.drawable.av_dino,
+            R.drawable.av_cat};
+    public static final String[] AVATAR_TEN = {"Sư tử", "Cú mèo", "Gấu", "Thỏ", "Voi",
+            "Cáo", "Khỉ", "Chim cánh cụt", "Khủng long", "Mèo"};
 
     public static int avatar(int i) {
         return AVATAR_RES[Math.max(0, Math.min(i, AVATAR_RES.length - 1))];

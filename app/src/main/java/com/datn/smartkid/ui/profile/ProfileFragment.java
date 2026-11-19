@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import android.widget.GridLayout;
 import android.widget.ImageView;
+import com.datn.smartkid.ui.widget.SquareImageView;
 import java.util.ArrayList;
 import java.util.List;
 import com.datn.smartkid.util.Anim;
@@ -54,16 +55,20 @@ public class ProfileFragment extends Fragment {
         });
 
         // 2) Chọn bạn đồng hành: lưới 3 cột, ô được chọn sáng vàng
-        int canh = dp(88), le = dp(5);
+        int le = dp(3), dem = dp(3);
         for (int i = 0; i < Constants.AVATAR_RES.length; i++) {
             final int vt = i;
-            ImageView iv = new ImageView(requireContext());
+            ImageView iv = new SquareImageView(requireContext());
             iv.setImageResource(Constants.avatar(i));
             iv.setBackgroundResource(R.drawable.bg_avatar_slot);
-            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
+            iv.setPadding(dem, dem, dem, dem);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             iv.setContentDescription(Constants.AVATAR_TEN[i]);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = canh; lp.height = canh;
+            // 5 cột chia đều chiều rộng: màn nhỏ cũng không tràn, màn to cũng không lệch
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
             lp.setMargins(le, le, le, le);
             iv.setLayoutParams(lp);
             iv.setOnClickListener(v -> {
