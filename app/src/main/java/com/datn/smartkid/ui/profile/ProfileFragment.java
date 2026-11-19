@@ -9,13 +9,15 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.GridLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import android.widget.GridLayout;
 
 import com.datn.smartkid.R;
 import com.datn.smartkid.data.sync.SyncManager;
@@ -69,10 +71,14 @@ public class ProfileFragment extends Fragment {
             ImageView iv = new SquareImageView(requireContext());
             iv.setImageResource(Constants.avatar(i));
             iv.setBackgroundResource(R.drawable.bg_avatar_slot);
-            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
+            iv.setPadding(dem, dem, dem, dem);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             iv.setContentDescription(Constants.AVATAR_TEN[i]);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = canh; lp.height = canh;
+            // 5 cột chia đều chiều rộng: màn nhỏ cũng không tràn, màn to cũng không lệch
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
             lp.setMargins(le, le, le, le);
             iv.setLayoutParams(lp);
             iv.setOnClickListener(v -> {
@@ -85,7 +91,6 @@ public class ProfileFragment extends Fragment {
         }
         oAvatar.get(0).setSelected(true);
 
-            chip.setLayoutParams(lp);
         // 2b) Chọn tuổi 3/4/5/6 -> cấp độ khởi điểm (Dễ / Vừa / Khó)
         taoChonTuoi(view);
 
