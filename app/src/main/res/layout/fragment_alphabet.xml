@@ -54,7 +54,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:textColor="@color/sk_ink"
-            android:textSize="68sp" />
+            android:textSize="56sp" />
 
         <LinearLayout
             android:layout_width="0dp"

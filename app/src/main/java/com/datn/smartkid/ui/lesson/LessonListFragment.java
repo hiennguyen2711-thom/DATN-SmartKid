@@ -96,6 +96,8 @@ public class LessonListFragment extends Fragment {
     }
 
     private void taoTabCap() {
+        tab.clear();                                      // view được tạo lại khi quay về -> bỏ tab của view cũ
+        binding.llCap.removeAllViews();
         for (int c = CapDo.DE; c <= CapDo.KHO; c++) {
             final int cap = c;
             TextView t = Ui.chip(requireContext(), CapDo.ten(c), false, 0);
@@ -116,12 +118,20 @@ public class LessonListFragment extends Fragment {
         }
     }
 
-    /** Cấp được mở: bằng/thấp hơn cấp hiện tại của bé, hoặc bé đã làm xong hết bài của cấp liền trước. */
+    /**
+     * Quy tắc mở cấp:
+     *  - Bé đang ở cấp Dễ  : chỉ mở Dễ. Vừa mở khi xong hết bài Dễ; Khó mở khi xong hết bài Vừa.
+     *  - Bé đang ở cấp Vừa : mở Dễ + Vừa. Khó mở khi xong hết bài Vừa.
+     *  - Bé đang ở cấp Khó : mở cả Dễ, Vừa, Khó.
+     * Cấp cao chỉ mở khi cấp liền trước cũng đã mở (không nhảy cóc).
+     */
     private boolean moCap(int cap) {
-        if (be == null) return cap == CapDo.DE;
-        if (cap <= be.capHienTai(ky)) return true;
+        if (cap <= CapDo.DE) return true;                         // Dễ luôn mở
+        if (be == null) return false;
+        if (cap <= be.capHienTai(ky)) return true;                // thấp hơn hoặc bằng cấp hiện tại của bé
+        if (!moCap(cap - 1)) return false;                        // cấp liền trước phải đang mở
         int[] truoc = LessonListViewModel.tienDoCap(tatCa, cap - 1);
-        return truoc[0] > 0 && truoc[1] >= truoc[0];
+        return truoc[0] > 0 && truoc[1] >= truoc[0];              // và đã học xong mọi bài của cấp đó
     }
 
     private void hienThi() {

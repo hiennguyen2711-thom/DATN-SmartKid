@@ -151,7 +151,7 @@
             android:clipChildren="false"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <com.datn.smartkid.ui.widget.TileLayout
                 android:id="@+id/cardChu"
                 style="@style/SK.Tile"
                 android:background="@drawable/bg_chunk_coral">
@@ -163,9 +163,9 @@
                 <TextView
                     style="@style/SK.Tile.Label"
                     android:text="Chữ cái" />
-            </LinearLayout>
+            </com.datn.smartkid.ui.widget.TileLayout>
 
-            <LinearLayout
+            <com.datn.smartkid.ui.widget.TileLayout
                 android:id="@+id/cardSo"
                 style="@style/SK.Tile"
                 android:background="@drawable/bg_chunk_amber">
@@ -177,7 +177,7 @@
                 <TextView
                     style="@style/SK.Tile.Label"
                     android:text="Số đếm" />
-            </LinearLayout>
+            </com.datn.smartkid.ui.widget.TileLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -187,7 +187,7 @@
             android:clipChildren="false"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <com.datn.smartkid.ui.widget.TileLayout
                 android:id="@+id/cardMau"
                 style="@style/SK.Tile"
                 android:background="@drawable/bg_chunk_violet">
@@ -199,9 +199,9 @@
                 <TextView
                     style="@style/SK.Tile.Label"
                     android:text="Màu sắc" />
-            </LinearLayout>
+            </com.datn.smartkid.ui.widget.TileLayout>
 
-            <LinearLayout
+            <com.datn.smartkid.ui.widget.TileLayout
                 android:id="@+id/cardHinh"
                 style="@style/SK.Tile"
                 android:background="@drawable/bg_chunk_green">
@@ -213,7 +213,7 @@
                 <TextView
                     style="@style/SK.Tile.Label"
                     android:text="Hình khối" />
-            </LinearLayout>
+            </com.datn.smartkid.ui.widget.TileLayout>
         </LinearLayout>
         <!-- Hàng nút: trò chơi và huy hiệu -->
         <LinearLayout
