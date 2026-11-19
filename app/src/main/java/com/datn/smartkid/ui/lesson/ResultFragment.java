@@ -17,6 +17,7 @@ import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.FragmentResultBinding;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.LessonRouter;
+import com.datn.smartkid.util.NghiNgoi;
 import com.datn.smartkid.util.TtsManager;
 
 public class ResultFragment extends Fragment {
@@ -44,7 +45,14 @@ public class ResultFragment extends Fragment {
             binding.btnLamLai.setText("Chơi lại");
         }
         tts = new TtsManager(requireContext());
-        tts.speak(khen);
+        // Sau mỗi 6 bài học (không tính trò chơi) nhắc bé nghỉ mắt một chút
+        boolean nghi = !"GAME".equals(loaiBai) && NghiNgoi.ghiNhanBai();
+        if (nghi) {
+            binding.tvDiem.setText("Điểm: " + diem + "\nBé nghỉ ngơi một chút nhé!");
+            tts.speak(khen + " Bé nghỉ ngơi một chút nhé!");
+        } else {
+            tts.speak(khen);
+        }
 
         // Ba ngôi sao hiện lần lượt: mờ -> rõ, nhỏ -> to; bút chì nhún mừng
         ImageView[] sao3 = {binding.imgSao1, binding.imgSao2, binding.imgSao3};
@@ -62,6 +70,7 @@ public class ResultFragment extends Fragment {
             Bundle b = new Bundle();
             b.putInt("baiHocId", baiHocId);
             b.putString("loaiBai", loaiBai);
+            b.putInt("soLanLam", a.getInt("soLanLam", 0));
             nav.navigate(a.getInt("dich", 0) != 0 ? a.getInt("dich") : LessonRouter.diemDen(loaiBai), b,
                     new NavOptions.Builder().setPopUpTo(R.id.resultFragment, true).build());
         });

@@ -16,7 +16,7 @@ public final class Sm2 {
             t.streak++;
             if (t.streak == 1)      t.khoangCach = 1;
             else if (t.streak == 2) t.khoangCach = 3;
-            else                    t.khoangCach = Math.min(10, Math.max(5, Math.round(t.khoangCach * t.ef)));
+            else                    t.khoangCach = 5;     // đúng 3 lần liên tiếp = "thành thạo": chỉ ôn lại mỗi 5 lượt chơi
         }
         // công thức SM-2 gốc cho hệ số dễ
         t.ef = Math.max(1.3f, t.ef + (0.1f - (5 - q) * (0.08f + (5 - q) * 0.02f)));

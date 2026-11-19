@@ -28,6 +28,8 @@ public interface BaiHocDao {
 
     @Query("SELECT * FROM bai_hoc WHERE id = :id")
     LiveData<BaiHoc> getById(int id);
+    @Query("SELECT * FROM bai_hoc WHERE id = :id LIMIT 1")
+    BaiHoc theoIdSync(int id);           // luồng nền
 
     @Query("SELECT b.*, " +
             "COALESCE(MAX(k.soSao), 0) as saoTotNhat, " +

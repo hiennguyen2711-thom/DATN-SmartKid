@@ -57,14 +57,20 @@ public class TracNghiemFragment extends BaseLessonFragment {
     private void hienBai(BaiHoc bai) {
         binding.tvCauHoi.setText(bai.cauHoi);
         binding.btnLoa.setOnClickListener(v -> tts.speak(bai.docLen()));
-        tts.speak(bai.docLen());
+
+        // Scaffolding (hỗ trợ giảm dần) cho bài "Chữ và hình":
+        //   lần 1: hình gợi ý + đọc to; lần 2: chỉ còn âm thanh gợi ý; lần 3+: bé tự làm (chạm loa nếu cần nghe).
+        int lan = requireArguments().getInt("soLanLam", 0);
+        boolean baiGoiYHinh = bai.ma != null && bai.ma.startsWith("CHU_HINH_");
+        if (!baiGoiYHinh || lan <= 1) tts.speak(bai.docLen());
 
         hienHinh(bai);
+        if (baiGoiYHinh && lan >= 1) binding.tvHinh.setVisibility(View.GONE);
         if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
         capNhatTheHinh();
 
         List<String> ds = new ArrayList<>(Arrays.asList(bai.luaChon.split(",")));
-        Collections.shuffle(ds);
+        if (bai.ma == null || !bai.ma.startsWith("SO_SS_")) Collections.shuffle(ds);   // "Bên trái/Bên phải" giữ đúng vị trí
         for (int i = 0; i < ds.size(); i++) {
             String lc = ds.get(i);
             ContentStore.Chu chu = ContentStore.get(requireContext()).chuTheoHoa(lc);

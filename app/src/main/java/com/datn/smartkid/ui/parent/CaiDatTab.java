@@ -22,7 +22,9 @@ import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
 import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.data.sync.SyncManager;
+import com.datn.smartkid.data.repository.KetQuaRepository;
 import com.datn.smartkid.util.AppSettings;
+import com.datn.smartkid.util.CapDo;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
@@ -112,10 +114,52 @@ public class CaiDatTab extends ScrollView {
         n.setOnClickListener(v -> viec.run());
     }
 
+    /**
+     * Cấp độ từng kỹ năng do hệ thống tự điều chỉnh (5 lần làm gần nhất); phụ huynh chạm để đổi tay:
+     * Dễ -> Vừa -> Khó -> Dễ. Đổi tay sẽ bắt đầu lại cửa sổ 5 lần xét của kỹ năng đó.
+     */
+    private void capDoBe() {
+        LinearLayout p = Ui.panel(ctx);
+        cot.addView(p, rong());
+        AppDatabase.IO.execute(() -> {
+            final HoSoBe be = AppDatabase.getInstance(ctx).hoSoBeDao().theoIdSync(beId);
+            if (be == null) return;
+            post(() -> {
+                for (String ky : CapDo.KY_NANG) {
+                    TextView n = Ui.nut(ctx, "", Ui.TRANG, 16);
+                    nhanCap(n, ky, be.capHienTai(ky));
+                    LinearLayout.LayoutParams lp = rong();
+                    lp.bottomMargin = dp(8);
+                    p.addView(n, lp);
+                    n.setOnClickListener(v -> {
+                        int moi = be.capHienTai(ky) % CapDo.KHO + 1;
+                        be.datCap(ky, moi);
+                        be.capNhat = System.currentTimeMillis();
+                        nhanCap(n, ky, moi);
+                        ctx.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE).edit()
+                                .putLong(KetQuaRepository.CAP_DOI + beId + "_" + ky, be.capNhat).apply();
+                        AppDatabase.IO.execute(() -> {
+                            AppDatabase.getInstance(ctx).hoSoBeDao().update(be);
+                            SyncManager.lenLich(ctx);
+                        });
+                    });
+                }
+            });
+        });
+    }
+
+    private void nhanCap(TextView n, String ky, int cap) {
+        n.setText(Constants.tenKyNang(ky) + ": Cấp " + cap + " – " + CapDo.ten(cap)
+                + " (" + CapDo.tuoiCuaCap(cap) + ")");
+    }
+
     private void build() {
         cot.removeAllViews();
         tieuDe("Giới hạn thời gian mỗi ngày");
         luoiGioiHan();
+
+        tieuDe("Cấp độ học của bé");
+        capDoBe();
 
         tieuDe("Giọng đọc");
         giongDoc();

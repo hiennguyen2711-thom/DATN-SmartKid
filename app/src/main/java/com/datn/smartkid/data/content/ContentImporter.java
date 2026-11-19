@@ -166,7 +166,9 @@ public final class ContentImporter {
     }
 
     // ------------------------------------------------------------------- số
-    private static int capSo(int n) { return n <= 5 ? 1 : (n <= 10 ? 2 : 3); }
+    // Phạm vi 0..10 (đúng kế hoạch: "đếm số và phép tính đơn giản trong phạm vi 10").
+    // Cấp 1 (Dễ): số 0-5 · Cấp 2 (Vừa): 6-8 · Cấp 3 (Khó): 9-10 và các bài so sánh sát nhau.
+    private static int capSo(int n) { return n <= 5 ? 1 : (n <= 8 ? 2 : 3); }
 
     /** Đáp án + các số gần đáp án làm phương án nhiễu. */
     private static List<String> gan(int dung, int min, int max) {
@@ -183,33 +185,61 @@ public final class ContentImporter {
         return r;
     }
 
+    private static String lap(String s, int n) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) sb.append(s);
+        return sb.toString();
+    }
+
     private static void taoSo(Gen g, ContentStore cs) throws Exception {
         int max = cs.soToiDa;
 
+        // Xen kẽ theo từng số: nhận biết (học mới) -> đếm -> tô số (luyện tập) -> số liền sau
         for (int n = 0; n <= max; n++) {
             g.them("SO_NB_" + n, Constants.SO, "Nhận biết số", "TRAC_NGHIEM",
                     "Số " + n, "Chạm vào số " + n, "Chạm vào số " + n, "",
                     capSo(n), String.valueOf(n), join(gan(n, 0, max)));
-        }
-        for (int n = 1; n <= max; n++) {
-            String vat = cs.soVat.get(n % cs.soVat.size());
-            g.them("SO_DEM_" + n, Constants.SO, "Đếm", "DEM",
-                    "Đếm " + n, "Bé hãy đếm xem có mấy hình nhé?", "Bé hãy đếm xem có tất cả mấy hình?", vat,
-                    capSo(n), String.valueOf(n), join(gan(n, 1, max)));
-        }
-        for (int n = 0; n <= 9; n++) {
-            g.them("SO_TO_" + n, Constants.SO, "Tô số", "TO_CHU",
-                    "Tô số " + n, "Tô theo nét số " + n, "Tô theo nét số " + n, "",
-                    n <= 5 ? 1 : 2, String.valueOf(n), "");
-        }
-        for (int n = 0; n < max; n++) {
-            int ds = n + 1;
-            g.them("SO_LS_" + n, Constants.SO, "Số liền sau", "TRAC_NGHIEM",
-                    "Sau số " + n, "Số nào đứng ngay sau số " + n + "?", "Số nào đứng ngay sau số " + n + "?", "",
-                    capSo(n), String.valueOf(ds), join(gan(ds, 0, max)));
+            if (n >= 1) {
+                String vat = cs.soVat.get(n % cs.soVat.size());
+                g.them("SO_DEM_" + n, Constants.SO, "Đếm", "DEM",
+                        "Đếm " + n, "Bé hãy đếm xem có mấy hình nhé?", "Bé hãy đếm xem có tất cả mấy hình?", vat,
+                        capSo(n), String.valueOf(n), join(gan(n, 1, max)));
+            }
+            if (n <= 9) {
+                g.them("SO_TO_" + n, Constants.SO, "Tô số", "TO_CHU",
+                        "Tô số " + n, "Tô theo nét số " + n, "Tô theo nét số " + n, "",
+                        capSo(n), String.valueOf(n), "");
+            }
+            if (n < max) {
+                int ds = n + 1;
+                g.them("SO_LS_" + n, Constants.SO, "Số liền sau", "TRAC_NGHIEM",
+                        "Sau số " + n, "Số nào đứng ngay sau số " + n + "?", "Số nào đứng ngay sau số " + n + "?", "",
+                        capSo(ds), String.valueOf(ds), join(gan(ds, 0, max)));
+            }
         }
 
-        // Phép cộng: a + b, a <= b
+        // Nhiều hơn - Ít hơn: hai nhóm đồ vật hai bên, bé chọn bên nhiều hơn (hoặc ít hơn)
+        for (int b = 2; b <= max; b++) {
+            for (int a = 1; a < b; a++) {
+                int cap;
+                if (b <= 5 && b - a >= 2) cap = 1;
+                else if (b >= 6 && b <= 8 && b - a >= 3) cap = 2;
+                else if (b >= 9 || b - a == 1) cap = 3;
+                else continue;
+                boolean nhieuHon = ((a + b) % 2 == 0);                  // xen kẽ "nhiều hơn" / "ít hơn"
+                boolean lonBenTrai = ((a * 7 + b * 3) % 2 == 0);        // vị trí nhóm lớn: cố định theo cặp số
+                int trai = lonBenTrai ? b : a, phai = lonBenTrai ? a : b;
+                String dung = (nhieuHon == lonBenTrai) ? "Bên trái" : "Bên phải";
+                String vat = cs.soVat.get((a + b) % cs.soVat.size());
+                String cau = nhieuHon ? "Bên nào có nhiều hơn?" : "Bên nào có ít hơn?";
+                g.them("SO_SS_" + a + "_" + b, Constants.SO, "Nhiều hơn - Ít hơn", "TRAC_NGHIEM",
+                        (nhieuHon ? "Nhiều hơn: " : "Ít hơn: ") + a + " và " + b, cau, cau,
+                        lap(vat, trai) + "  |  " + lap(vat, phai),
+                        cap, dung, "Bên trái,Bên phải");
+            }
+        }
+
+        // Phép cộng: a + b, a <= b (có hình ảnh nhóm đồ vật)
         JSONArray cong = cs.cong;
         for (int i = 0; i < cong.length(); i++) {
             JSONObject o = cong.getJSONObject(i);

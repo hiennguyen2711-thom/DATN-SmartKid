@@ -28,6 +28,8 @@ public interface HoSoBeDao {
     @Query("SELECT * FROM ho_so_be ORDER BY id")
     List<HoSoBe> tatCaSync();            // bản đồng bộ, chỉ gọi ở luồng nền
 
+    @Query("SELECT * FROM ho_so_be WHERE id = :id LIMIT 1")
+    HoSoBe theoIdSync(int id);           // luồng nền
     @Query("SELECT * FROM ho_so_be WHERE uid = :uid LIMIT 1")
     HoSoBe theoUid(String uid);          // dùng khi đồng bộ, chỉ gọi ở luồng nền
     @Query("DELETE FROM ho_so_be WHERE id = :id")

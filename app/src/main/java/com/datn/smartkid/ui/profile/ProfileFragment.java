@@ -13,7 +13,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import android.widget.GridLayout;
 import android.widget.ImageView;
-import com.datn.smartkid.ui.widget.SquareImageView;
 import java.util.ArrayList;
 import java.util.List;
 import com.datn.smartkid.util.Anim;
@@ -23,11 +22,16 @@ import com.datn.smartkid.databinding.FragmentProfileBinding;
 import com.datn.smartkid.ui.parent.DangNhapDialog;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.SessionManager;
+import com.datn.smartkid.util.Ui;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 public class ProfileFragment extends Fragment {
     private FragmentProfileBinding binding;
     private ProfileViewModel vm;
     private SessionManager session;
     private int avatarChon = 0;
+    private int tuoiChon = 4;                                 // 3..6; mặc định 4 tuổi
+    private final List<TextView> oTuoi = new ArrayList<>();
     private final List<ImageView> oAvatar = new ArrayList<>();
 
     @Nullable @Override
@@ -55,20 +59,16 @@ public class ProfileFragment extends Fragment {
         });
 
         // 2) Chọn bạn đồng hành: lưới 3 cột, ô được chọn sáng vàng
-        int le = dp(3), dem = dp(3);
+        int canh = dp(88), le = dp(5);
         for (int i = 0; i < Constants.AVATAR_RES.length; i++) {
             final int vt = i;
-            ImageView iv = new SquareImageView(requireContext());
+            ImageView iv = new ImageView(requireContext());
             iv.setImageResource(Constants.avatar(i));
             iv.setBackgroundResource(R.drawable.bg_avatar_slot);
-            iv.setPadding(dem, dem, dem, dem);
-            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
             iv.setContentDescription(Constants.AVATAR_TEN[i]);
-            // 5 cột chia đều chiều rộng: màn nhỏ cũng không tràn, màn to cũng không lệch
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED),
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0;
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = canh; lp.height = canh;
             lp.setMargins(le, le, le, le);
             iv.setLayoutParams(lp);
             iv.setOnClickListener(v -> {
@@ -81,6 +81,24 @@ public class ProfileFragment extends Fragment {
         }
         oAvatar.get(0).setSelected(true);
 
+        // 2b) Chọn tuổi: 3 / 4 / 5 / 6 tuổi -> cấp độ khởi điểm (Dễ / Vừa / Khó)
+        for (int t = 3; t <= 6; t++) {
+            final int tuoi = t;
+            TextView chip = Ui.chip(requireContext(), t + " tuổi", t == tuoiChon, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(dp(3), 0, dp(3), 0);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                tuoiChon = tuoi;
+                for (int i = 0; i < oTuoi.size(); i++) {
+                    Ui.doiNen(oTuoi.get(i), (i + 3) == tuoiChon ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
+                }
+                Anim.pop(v);
+            });
+            oTuoi.add(chip);
+            binding.llTuoi.addView(chip);
+        }
+
         // 3) Bấm Tạo hồ sơ
         binding.btnTao.setOnClickListener(v -> {
             String ten = binding.edtTen.getText().toString().trim();
@@ -89,7 +107,7 @@ public class ProfileFragment extends Fragment {
                 return;
             }
             binding.tilTen.setError(null);
-            vm.taoHoSo(ten, avatarChon);
+            vm.taoHoSo(ten, avatarChon, tuoiChon);
             binding.btnTao.setEnabled(false);     // chặn bấm đúp
             binding.btnTao.setAlpha(0.6f);
         });

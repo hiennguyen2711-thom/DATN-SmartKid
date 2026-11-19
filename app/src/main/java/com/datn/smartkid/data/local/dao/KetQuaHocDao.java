@@ -30,6 +30,12 @@ public interface KetQuaHocDao {
             "WHERE k.beId = :beId AND b.kyNang = :ky ORDER BY k.thoiDiem DESC LIMIT 5")
     List<KetQuaHoc> gan5(int beId, String ky);
 
+    /** 5 lần làm gần nhất của kỹ năng ở ĐÚNG cấp đang học, tính từ mốc :tu (lần đổi cấp gần nhất). */
+    @Query("SELECT k.* FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId AND b.kyNang = :ky AND b.capDo = :cap AND k.thoiDiem > :tu " +
+            "ORDER BY k.thoiDiem DESC LIMIT 5")
+    List<KetQuaHoc> gan5CapDo(int beId, String ky, int cap, long tu);
+
     // Dùng cho Nhiệm vụ hàng ngày (và huy hiệu ở GĐ 7)
     @Query("SELECT COUNT(*) FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
             "WHERE k.beId = :beId AND b.kyNang = :ky AND k.thoiDiem >= :tu")

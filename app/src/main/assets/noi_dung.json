@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "chu": [
     {
       "ma": "A",
@@ -264,7 +264,7 @@
     }
   ],
   "so": {
-    "toiDa": 20,
+    "toiDa": 10,
     "vat": [
       "🍎",
       "🐟",
@@ -282,13 +282,12 @@
       {
         "cap": 2,
         "tongMin": 6,
-        "tongMax": 10
+        "tongMax": 8
       },
       {
         "cap": 3,
-        "tongMin": 11,
-        "tongMax": 20,
-        "soHangMax": 10
+        "tongMin": 9,
+        "tongMax": 10
       }
     ],
     "tru": [
@@ -296,19 +295,19 @@
         "cap": 1,
         "aMin": 2,
         "aMax": 5,
-        "bMax": 4
+        "bMax": 3
       },
       {
         "cap": 2,
         "aMin": 6,
-        "aMax": 10,
+        "aMax": 8,
         "bMax": 4
       },
       {
         "cap": 3,
-        "aMin": 11,
-        "aMax": 20,
-        "bMax": 3
+        "aMin": 9,
+        "aMax": 10,
+        "bMax": 5
       }
     ]
   },
