@@ -74,6 +74,16 @@
             android:paddingBottom="6dp"
             android:textSize="20sp" />
 
+        <!-- Chỉ hiện khi còn bài kế tiếp (không hiện ở trò chơi) -->
+        <TextView
+            android:id="@+id/btnTiepTheo"
+            style="@style/SK.Btn.Green"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="Bài tiếp theo"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/btnDanhSach"
             style="@style/SK.Btn.Green"

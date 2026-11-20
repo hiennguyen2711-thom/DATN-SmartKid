@@ -78,17 +78,6 @@ public class LessonListViewModel extends AndroidViewModel {
 
     public void tinhDeXuat(String ky) {
         AppDatabase.IO.execute(() -> {
-            // Vừa được hệ thống tăng/giảm cấp (AdaptiveEngine)? Báo cho bé một lần rồi xóa cờ.
-            SharedPreferences sp = getApplication().getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
-            String khoa = KetQuaRepository.CAP_TB + beId + "_" + ky;
-            int doi = sp.getInt(khoa, 0);
-            if (doi != 0) {
-                sp.edit().remove(khoa).apply();
-                deXuat.postValue(doi > 0
-                        ? "Giỏi quá! Bé được mở cấp mới rồi, thử sức nhé!"
-                        : "Mình quay lại cấp dễ hơn để luyện cho chắc nhé!");
-                return;
-            }
             List<KetQuaHoc> gan5 = kqRepo.gan5(beId, ky);
             if (gan5.isEmpty()) {
                 deXuat.postValue("Hãy bắt đầu bài học đầu tiên nhé!");

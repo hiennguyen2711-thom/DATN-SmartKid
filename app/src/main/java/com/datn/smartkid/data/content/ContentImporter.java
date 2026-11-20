@@ -53,6 +53,7 @@ public final class ContentImporter {
                 SharedPreferences sp = app.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
                 AppDatabase db = AppDatabase.getInstance(app);
                 BaiHocDao dao = db.baiHocDao();
+                datLaiCapTheoTuoiMotLan(db, sp);
                 if (dao.dem() > 0 && sp.getInt(KEY, 0) >= cs.version) return;
 
                 List<BaiHoc> ds = taoTatCa(cs);
@@ -81,6 +82,21 @@ public final class ContentImporter {
                 Log.e("SmartKid", "Lỗi nạp nội dung", e);
             }
         });
+    }
+
+    /**
+     * Trước đây cấp của bé bị tự tăng/giảm theo 5 lần làm bài gần nhất. Luật mới: mở cấp theo tuổi hoặc khi học xong
+     * cấp trước. Chạy MỘT lần: đưa cấp lưu trong hồ sơ về đúng theo tuổi (cấp bị tăng sớm sẽ khóa lại).
+     */
+    private static void datLaiCapTheoTuoiMotLan(AppDatabase db, SharedPreferences sp) {
+        final String co = "cap_theo_tuoi_v1";
+        if (sp.getBoolean(co, false)) return;
+        for (com.datn.smartkid.data.local.entity.HoSoBe be : db.hoSoBeDao().tatCaSync()) {
+            be.datCapTheoTuoi();
+            be.capNhat = System.currentTimeMillis();
+            db.hoSoBeDao().update(be);
+        }
+        sp.edit().putBoolean(co, true).apply();
     }
 
     // ------------------------------------------------------------------ bộ sinh bài

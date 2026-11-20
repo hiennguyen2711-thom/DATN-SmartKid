@@ -30,8 +30,10 @@ import java.util.List;
 
 /**
  * Danh sách bài học của một kỹ năng, PHÂN CẤP theo kế hoạch: 3 tab Dễ / Vừa / Khó.
- * Mở sẵn tab đúng cấp hiện tại của bé (khởi điểm theo tuổi, sau đó AdaptiveEngine tự điều chỉnh).
- * Cấp cao hơn cấp của bé bị khóa, trừ khi bé đã làm xong mọi bài của cấp liền trước.
+ * Một cấp được MỞ khi thỏa một trong hai điều kiện (không có điều kiện "làm đúng liên tiếp"):
+ *   1) bé đã học xong mọi bài của cấp liền trước, hoặc
+ *   2) bé đã đủ tuổi học cấp đó (hoặc phụ huynh mở tay trong Khu phụ huynh > Cài đặt).
+ * Mở sẵn tab của cấp đầu tiên (từ cấp đúng tuổi trở lên) mà bé còn bài chưa học.
  */
 public class LessonListFragment extends Fragment {
     private FragmentLessonListBinding binding;
@@ -118,25 +120,53 @@ public class LessonListFragment extends Fragment {
         }
     }
 
+    /** Cấp bé đủ tuổi để học (3 tuổi: Dễ; 4 tuổi: Vừa; từ 5 tuổi: Khó). */
+    private int capTheoTuoi() {
+        return CapDo.capKhoiDiem(CapDo.tuoi(be.ngaySinh));
+    }
+
     /**
      * Quy tắc mở cấp:
-     *  - Bé đang ở cấp Dễ  : chỉ mở Dễ. Vừa mở khi xong hết bài Dễ; Khó mở khi xong hết bài Vừa.
-     *  - Bé đang ở cấp Vừa : mở Dễ + Vừa. Khó mở khi xong hết bài Vừa.
-     *  - Bé đang ở cấp Khó : mở cả Dễ, Vừa, Khó.
-     * Cấp cao chỉ mở khi cấp liền trước cũng đã mở (không nhảy cóc).
+     *  - Dễ luôn mở.
+     *  - Đủ tuổi: cấp nhỏ hơn hoặc bằng cấp theo tuổi của bé thì mở (bé 4 tuổi mở Vừa, bé 5 tuổi mở cả Khó).
+     *  - Phụ huynh mở tay (Cài đặt) cũng mở.
+     *  - Hoặc bé đã học xong mọi bài của cấp liền trước (và cấp đó đang mở, không nhảy cóc).
+     * Kết quả làm bài đúng/sai KHÔNG làm mở hay khóa cấp.
      */
     private boolean moCap(int cap) {
         if (cap <= CapDo.DE) return true;                         // Dễ luôn mở
         if (be == null) return false;
-        if (cap <= be.capHienTai(ky)) return true;                // thấp hơn hoặc bằng cấp hiện tại của bé
+        if (cap <= capTheoTuoi()) return true;                    // đủ tuổi
+        if (cap <= be.capHienTai(ky)) return true;                // phụ huynh mở tay
         if (!moCap(cap - 1)) return false;                        // cấp liền trước phải đang mở
         int[] truoc = LessonListViewModel.tienDoCap(tatCa, cap - 1);
         return truoc[0] > 0 && truoc[1] >= truoc[0];              // và đã học xong mọi bài của cấp đó
     }
 
+    /** Tab mở sẵn: từ cấp đúng tuổi trở lên, cấp đầu tiên đang mở mà bé chưa học xong; không còn thì cấp cao nhất đang mở. */
+    private int capMacDinh() {
+        int goc = Math.max(capTheoTuoi(), be.capHienTai(ky));
+        int caoNhatMo = goc;
+        for (int c = goc; c <= CapDo.KHO; c++) {
+            if (!moCap(c)) break;
+            caoNhatMo = c;
+            int[] td = LessonListViewModel.tienDoCap(tatCa, c);
+            if (td[1] < td[0]) return c;
+        }
+        return caoNhatMo;
+    }
+
     private void hienThi() {
         if (binding == null || be == null) return;
-        if (capChon == 0) capChon = be.capHienTai(ky);
+        // Chỉ chốt cấp mở sẵn khi đã có danh sách bài (nếu chưa, dùng tạm và tính lại lần sau)
+        if (capChon == 0) {
+            int c = capMacDinh();
+            if (tatCa != null && !tatCa.isEmpty()) capChon = c; else { hienTheoCap(c); return; }
+        }
+        hienTheoCap(capChon);
+    }
+
+    private void hienTheoCap(int capXem) {
 
         for (int i = 0; i < tab.size(); i++) {
             int cap = i + 1;
@@ -144,14 +174,14 @@ public class LessonListFragment extends Fragment {
             TextView t = tab.get(i);
             t.setText((mo ? "" : "🔒 ") + CapDo.ten(cap));
             t.setAlpha(mo ? 1f : 0.55f);
-            Ui.doiNen(t, cap == capChon ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
+            Ui.doiNen(t, cap == capXem ? R.drawable.bg_chunk_amber : R.drawable.bg_chunk_white);
         }
-        int[] td = LessonListViewModel.tienDoCap(tatCa, capChon);
-        binding.tvMoTaCap.setText("Cấp " + capChon + " – " + CapDo.ten(capChon)
-                + " (" + CapDo.tuoiCuaCap(capChon) + ") · " + CapDo.loTrinh(capChon)
+        int[] td = LessonListViewModel.tienDoCap(tatCa, capXem);
+        binding.tvMoTaCap.setText("Cấp " + capXem + " – " + CapDo.ten(capXem)
+                + " (" + CapDo.tuoiCuaCap(capXem) + ") · " + CapDo.loTrinh(capXem)
                 + " · đã học " + td[1] + "/" + td[0] + " bài");
 
-        adapter.submitList(LessonListViewModel.locTheoCap(tatCa, capChon));
+        adapter.submitList(LessonListViewModel.locTheoCap(tatCa, capXem));
     }
 
     private void moBai(BaiHocItem item) {

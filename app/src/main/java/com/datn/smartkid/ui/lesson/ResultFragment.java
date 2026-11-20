@@ -14,11 +14,19 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
+import com.datn.smartkid.data.local.AppDatabase;
+import com.datn.smartkid.data.repository.BaiHocRepository;
 import com.datn.smartkid.databinding.FragmentResultBinding;
+import com.datn.smartkid.util.CapDo;
+import com.datn.smartkid.util.SessionManager;
+import android.app.Application;
+import android.widget.LinearLayout;
+import androidx.core.content.ContextCompat;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.LessonRouter;
 import com.datn.smartkid.util.NghiNgoi;
 import com.datn.smartkid.util.TtsManager;
+import com.datn.smartkid.util.Ui;
 
 public class ResultFragment extends Fragment {
     private FragmentResultBinding binding;
@@ -65,6 +73,7 @@ public class ResultFragment extends Fragment {
         binding.imgMascot.postDelayed(() -> { if (binding != null) Anim.hop(binding.imgMascot); }, 900);
 
         NavController nav = NavHostFragment.findNavController(this);
+        if (!"GAME".equals(loaiBai)) hienNutBaiTiep(nav, baiHocId);
         binding.btnDanhSach.setOnClickListener(v -> nav.popBackStack());
         binding.btnLamLai.setOnClickListener(v -> {
             Bundle b = new Bundle();
@@ -73,6 +82,39 @@ public class ResultFragment extends Fragment {
             b.putInt("soLanLam", a.getInt("soLanLam", 0));
             nav.navigate(a.getInt("dich", 0) != 0 ? a.getInt("dich") : LessonRouter.diemDen(loaiBai), b,
                     new NavOptions.Builder().setPopUpTo(R.id.resultFragment, true).build());
+        });
+    }
+
+    /** Tìm bài kế tiếp ở luồng nền; có thì hiện nút "Bài tiếp theo", bé khỏi phải quay về danh sách. */
+    private void hienNutBaiTiep(NavController nav, int baiHocId) {
+        final Application app = requireActivity().getApplication();
+        final int beId = new SessionManager(app).getCurrentBeId();
+        final View goc = binding.getRoot();                      // lấy ở luồng chính, tránh đụng binding từ luồng nền
+        AppDatabase.IO.execute(() -> {
+            BaiHocRepository.TiepTheo tt = new BaiHocRepository(app).baiTiepTheo(beId, baiHocId);
+            if (tt == null) return;
+            goc.post(() -> {
+                if (binding == null || !isAdded()) return;
+                binding.btnTiepTheo.setText(tt.sangCapMoi
+                        ? "Sang cấp " + CapDo.ten(tt.bai.capDo) + " ➜" : "Bài tiếp theo ➜");
+                binding.btnTiepTheo.setVisibility(View.VISIBLE);
+                // "Về danh sách" lùi xuống thành nút phụ (nền trắng); nút xanh dành cho hành động chính
+                Ui.doiNen(binding.btnDanhSach, R.drawable.bg_pill_white);
+                binding.btnDanhSach.setTextColor(ContextCompat.getColor(requireContext(), R.color.sk_ink));
+                binding.btnDanhSach.setShadowLayer(0f, 0f, 0f, 0);
+                ((LinearLayout.LayoutParams) binding.btnDanhSach.getLayoutParams()).topMargin =
+                        Ui.dp(requireContext(), 6);
+                binding.btnDanhSach.requestLayout();
+                binding.btnTiepTheo.setOnClickListener(v -> {
+                    Bundle b = new Bundle();
+                    b.putInt("baiHocId", tt.bai.id);
+                    b.putString("loaiBai", tt.bai.loaiBai);
+                    b.putInt("soLanLam", 0);                 // bài chưa học lần nào
+                    // bỏ màn Kết quả khỏi back stack: Back ở bài mới sẽ về danh sách
+                    nav.navigate(LessonRouter.diemDen(tt.bai.loaiBai), b,
+                            new NavOptions.Builder().setPopUpTo(R.id.resultFragment, true).build());
+                });
+            });
         });
     }
 

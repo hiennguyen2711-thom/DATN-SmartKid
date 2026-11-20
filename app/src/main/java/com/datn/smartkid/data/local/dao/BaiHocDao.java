@@ -42,6 +42,8 @@ public interface BaiHocDao {
             "GROUP BY b.id " +
             "ORDER BY b.capDo, b.thuTu, b.id")
     LiveData<List<BaiHocItem>> danhSachVoiTienDo(String ky, int beId);
+    @Query("SELECT * FROM bai_hoc WHERE kyNang = :ky ORDER BY capDo, thuTu, id")
+    List<BaiHoc> theoKyNangSync(String ky);   // luồng nền: đúng thứ tự trong danh sách bài
     @Query("SELECT * FROM bai_hoc ORDER BY kyNang, capDo, thuTu, id")
     List<BaiHoc> tatCaSync();            // luồng nền: kho nội dung cho mini game
     @Query("SELECT COUNT(*) FROM bai_hoc WHERE kyNang = :ky")

@@ -5,9 +5,9 @@ import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import java.util.List;
 
 /**
- * Điều chỉnh độ khó thích nghi theo luật (kế hoạch mục 2.2): xét 5 lần làm gần nhất của bé trong một kỹ năng.
- * Tỉ lệ đúng >= 80% -> tăng cấp; <= 40% -> giảm cấp; còn lại giữ nguyên.
- * "Đúng" = làm xong bài mà không sai lần nào.
+ * Luật gợi ý theo 5 lần làm gần nhất của bé trong một kỹ năng (chỉ để GỢI Ý ôn tập/thử sức,
+ * KHÔNG còn tự mở hay khóa cấp: cấp mở theo tuổi hoặc khi bé học xong cấp trước).
+ * Tỉ lệ đúng >= 80% -> TANG; <= 40% -> GIAM; còn lại GIU. "Đúng" = làm xong bài mà không sai lần nào.
  */
 public final class AdaptiveEngine {
     private AdaptiveEngine() {}

@@ -115,8 +115,8 @@ public class CaiDatTab extends ScrollView {
     }
 
     /**
-     * Cấp độ từng kỹ năng do hệ thống tự điều chỉnh (5 lần làm gần nhất); phụ huynh chạm để đổi tay:
-     * Dễ -> Vừa -> Khó -> Dễ. Đổi tay sẽ bắt đầu lại cửa sổ 5 lần xét của kỹ năng đó.
+     * Cấp độ mở sẵn của từng kỹ năng (mặc định theo tuổi; bé học xong cấp trước thì cấp sau tự mở);
+     * phụ huynh chạm để mở tay: Dễ -> Vừa -> Khó -> Dễ.
      */
     private void capDoBe() {
         LinearLayout p = Ui.panel(ctx);

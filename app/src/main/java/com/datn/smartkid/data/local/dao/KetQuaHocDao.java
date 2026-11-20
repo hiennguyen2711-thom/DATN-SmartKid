@@ -56,6 +56,8 @@ public interface KetQuaHocDao {
     List<Long> cacNgayHoc(int beId, long lech);
     @Query("SELECT COUNT(DISTINCT baiHocId) FROM ket_qua_hoc WHERE beId = :beId")
     int soBaiKhacNhau(int beId);
+    @Query("SELECT DISTINCT baiHocId FROM ket_qua_hoc WHERE beId = :beId")
+    List<Integer> idDaHoc(int beId);          // luồng nền: các bài bé đã làm xong ít nhất một lần
 
     @Query("SELECT COALESCE(SUM(thoiGianGiay), 0) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
     int giayTu(int beId, long tu);

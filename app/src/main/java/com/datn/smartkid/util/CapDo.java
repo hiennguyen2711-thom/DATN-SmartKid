@@ -10,8 +10,9 @@ import java.util.Calendar;
  *  - Cấp 1 Dễ  : 3-4 tuổi, làm quen và khám phá
  *  - Cấp 2 Vừa : 4-5 tuổi, mở rộng tư duy và kỹ năng
  *  - Cấp 3 Khó : 5-6 tuổi, sẵn sàng vào lớp Một
- * Tuổi chỉ quyết định cấp KHỞI ĐIỂM và cấp TỐI ĐA được tự mở; sau đó AdaptiveEngine tự tăng/giảm
- * theo 5 lần làm bài gần nhất, và phụ huynh vẫn chỉnh tay được trong Khu phụ huynh > Cài đặt.
+ * Một cấp được mở khi (1) bé đã học xong mọi bài của cấp liền trước, hoặc (2) bé đã đủ tuổi học cấp đó
+ * (xem capKhoiDiem). Phụ huynh vẫn mở tay được trong Khu phụ huynh > Cài đặt.
+ * Kết quả làm đúng/sai không làm tăng hay giảm cấp.
  */
 public final class CapDo {
     private CapDo() {}
@@ -88,7 +89,7 @@ public final class CapDo {
         return DE;
     }
 
-    /** Cấp cao nhất được tự mở theo tuổi: bé 3 tuổi tối đa Vừa; từ 4 tuổi (hoặc chưa biết tuổi) mở đủ 3 cấp. */
+    /** (Không còn dùng để tự tăng cấp.) Cấp cao nhất theo tuổi: bé 3 tuổi tối đa Vừa; từ 4 tuổi mở đủ 3 cấp. */
     public static int capToiDa(int tuoi) {
         return (tuoi > 0 && tuoi <= 3) ? VUA : KHO;
     }
