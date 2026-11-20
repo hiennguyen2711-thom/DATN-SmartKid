@@ -17,7 +17,7 @@ public final class CapDo {
     private CapDo() {}
 
     public static final int DE = 1, VUA = 2, KHO = 3;
-    public static final String[] KY_NANG = {Constants.CHU, Constants.NET, Constants.SO,
+    public static final String[] KY_NANG = {Constants.CHU, Constants.SO,
             Constants.MAU, Constants.HINH, Constants.SONG};
 
     public static String ten(int cap) {

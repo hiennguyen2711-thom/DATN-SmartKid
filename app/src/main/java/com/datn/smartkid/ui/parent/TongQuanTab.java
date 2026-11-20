@@ -21,9 +21,9 @@ import com.datn.smartkid.util.Ngay;
 import com.datn.smartkid.util.Ui;
 
 public class TongQuanTab extends ScrollView {
-    private static final String[] KY = {Constants.CHU, Constants.NET, Constants.SO,
+    private static final String[] KY = {Constants.CHU, Constants.SO,
             Constants.MAU, Constants.HINH, Constants.SONG};
-    private static final int[] MAU = {0xFFFF7B7B, 0xFF5BC0FF, 0xFFFFCB3D, 0xFFA58BFF, 0xFF5ED68E, 0xFFFF8FB1};
+    private static final int[] MAU = {0xFFFF7B7B, 0xFFFFCB3D, 0xFFA58BFF, 0xFF5ED68E, 0xFFFF8FB1};
     private final LinearLayout cot;
 
     public TongQuanTab(Context c, int beId) {

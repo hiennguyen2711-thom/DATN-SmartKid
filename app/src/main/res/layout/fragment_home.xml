@@ -143,97 +143,91 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Ba mảng nội dung cốt lõi: Ngôn ngữ & Tiếng Việt, Toán tư duy, Kỹ năng sống & tâm lý -->
+        <!-- Bốn mảng học chính (lưới 2x2): Chữ và viết, Số đếm, Hình và quy luật, Màu sắc -->
         <TextView
             style="@style/SK.Home.Section"
-            android:text="Ngôn ngữ &amp; Tiếng Việt" />
+            android:text="Bé học gì nào?" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_weight="2"
             android:clipChildren="false"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardNet"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_sky">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:orientation="horizontal">
 
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_net" />
+                <com.datn.smartkid.ui.widget.TileLayout
+                    android:id="@+id/cardChu"
+                    style="@style/SK.Tile"
+                    android:background="@drawable/bg_chunk_coral">
 
-                <TextView
-                    style="@style/SK.Tile.Label.Mid"
-                    android:text="Tập viết nét" />
-            </com.datn.smartkid.ui.widget.TileLayout>
+                    <ImageView
+                        style="@style/SK.Tile.Art"
+                        android:src="@drawable/art_chu" />
 
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardChu"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_coral">
+                    <TextView
+                        style="@style/SK.Tile.Label.Mid"
+                        android:text="Chữ và viết" />
+                </com.datn.smartkid.ui.widget.TileLayout>
 
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_chu" />
+                <com.datn.smartkid.ui.widget.TileLayout
+                    android:id="@+id/cardSo"
+                    style="@style/SK.Tile"
+                    android:background="@drawable/bg_chunk_amber">
 
-                <TextView
-                    style="@style/SK.Tile.Label.Mid"
-                    android:text="Chữ và từ" />
-            </com.datn.smartkid.ui.widget.TileLayout>
+                    <ImageView
+                        style="@style/SK.Tile.Art"
+                        android:src="@drawable/art_so" />
+
+                    <TextView
+                        style="@style/SK.Tile.Label.Mid"
+                        android:text="Số đếm" />
+                </com.datn.smartkid.ui.widget.TileLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:orientation="horizontal">
+
+                <com.datn.smartkid.ui.widget.TileLayout
+                    android:id="@+id/cardHinh"
+                    style="@style/SK.Tile"
+                    android:background="@drawable/bg_chunk_green">
+
+                    <ImageView
+                        style="@style/SK.Tile.Art"
+                        android:src="@drawable/art_hinh" />
+
+                    <TextView
+                        style="@style/SK.Tile.Label.Mid"
+                        android:text="Hình và quy luật" />
+                </com.datn.smartkid.ui.widget.TileLayout>
+
+                <com.datn.smartkid.ui.widget.TileLayout
+                    android:id="@+id/cardMau"
+                    style="@style/SK.Tile"
+                    android:background="@drawable/bg_chunk_violet">
+
+                    <ImageView
+                        style="@style/SK.Tile.Art"
+                        android:src="@drawable/art_mau" />
+
+                    <TextView
+                        style="@style/SK.Tile.Label.Mid"
+                        android:text="Màu sắc" />
+                </com.datn.smartkid.ui.widget.TileLayout>
+            </LinearLayout>
         </LinearLayout>
-        <TextView
-            style="@style/SK.Home.Section"
-            android:text="Toán tư duy" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipChildren="false"
-            android:orientation="horizontal">
 
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardSo"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_amber">
-
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_so" />
-
-                <TextView
-                    style="@style/SK.Tile.Label.Small"
-                    android:text="Số đếm" />
-            </com.datn.smartkid.ui.widget.TileLayout>
-
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardHinh"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_green">
-
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_hinh" />
-
-                <TextView
-                    style="@style/SK.Tile.Label.Small"
-                    android:text="Hình và quy luật" />
-            </com.datn.smartkid.ui.widget.TileLayout>
-
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardMau"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_violet">
-
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_mau" />
-
-                <TextView
-                    style="@style/SK.Tile.Label.Small"
-                    android:text="Màu sắc" />
-            </com.datn.smartkid.ui.widget.TileLayout>
-        </LinearLayout>
+        <!-- Kỹ năng sống & tâm lý: mảng riêng, nằm một mình ở dưới cùng -->
         <TextView
             style="@style/SK.Home.Section"
             android:text="Kỹ năng sống &amp; tâm lý" />

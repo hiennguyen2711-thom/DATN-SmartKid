@@ -10,7 +10,8 @@ public final class Constants {
     public static final String SO = "SO";
     public static final String MAU = "MAU";
     public static final String HINH = "HINH";
-    // 2 kỹ năng bổ sung theo lộ trình độ tuổi: tập viết nét (vận động tinh) và kỹ năng sống & tâm lý
+    // Kỹ năng sống & tâm lý là mảng riêng. NET (tập viết nét) đã GỘP vào CHU: bài tô nét nay có kyNang = CHU.
+    // Hằng NET chỉ còn để đọc dữ liệu cũ (cột capNet, đồng bộ); không dùng làm kỹ năng hiển thị nữa.
     public static final String NET = "NET";
     public static final String SONG = "SONG";
 
@@ -35,8 +36,8 @@ public final class Constants {
 
     public static String tenKyNang(String ky) {
         switch (ky) {
-            case CHU:  return "Chữ và từ";
-            case NET:  return "Tập viết nét";
+            case CHU:  return "Chữ và viết";
+            case NET:  return "Chữ và viết";
             case SO:   return "Số đếm";
             case MAU:  return "Màu sắc";
             case SONG: return "Kỹ năng sống";

@@ -104,12 +104,15 @@ public final class ContentImporter {
 
     private static List<BaiHoc> taoTatCa(ContentStore cs) throws Exception {
         Gen g = new Gen();
+        // Mảng "Chữ và viết" = tập viết nét + chữ cái. Trong mỗi cấp, bài viết (tư thế cầm bút, tô nét)
+        // sinh TRƯỚC nên có thuTu nhỏ hơn và đứng đầu danh sách: bé luyện cầm bút/nét cơ bản rồi mới sang chữ.
+        taoHoiDap(g, cs, true);  // tư thế ngồi viết, cầm bút (JSON ky = NET) -> gộp vào CHU
+        taoNetViet(g, cs);       // tô nét tập viết -> gộp vào CHU
         taoChuCai(g, cs);
         taoSo(g, cs);
         taoMau(g, cs);
         taoHinh(g, cs);
-        taoHoiDap(g, cs);        // tư thế cầm bút, kỹ năng sống, quy luật... viết sẵn trong JSON
-        taoNetViet(g, cs);       // tô nét tập viết
+        taoHoiDap(g, cs, false); // từ vựng (CHU), kỹ năng sống (SONG), quy luật... viết sẵn trong JSON
         return g.ds;
     }
 
@@ -381,22 +384,29 @@ public final class ContentImporter {
     }
 
     // -------------------------------------------------- hỏi - đáp viết sẵn (JSON "hoiDap")
-    /** Tư thế - cầm bút (NET), kỹ năng sống & tâm lý (SONG), từ vựng (CHU), quy luật, phân loại, đo lường (HINH). */
-    private static void taoHoiDap(Gen g, ContentStore cs) {
+    /**
+     * Tư thế - cầm bút (JSON ky = NET, nay thuộc CHU), kỹ năng sống & tâm lý (SONG), từ vựng (CHU),
+     * quy luật, phân loại, đo lường (HINH).
+     * chiViet = true: chỉ sinh các bài ky NET; false: sinh các bài còn lại.
+     */
+    private static void taoHoiDap(Gen g, ContentStore cs, boolean chiViet) {
         for (HoiDap h : cs.hoiDap) {
+            boolean laViet = Constants.NET.equals(h.ky);
+            if (laViet != chiViet) continue;
+            String ky = laViet ? Constants.CHU : h.ky;
             List<String> pool = new ArrayList<>(h.sai);
             pool.add(h.dung);
-            g.them("HD_" + h.ma, h.ky, h.chuDe, "TRAC_NGHIEM", h.tieu, h.cau,
+            g.them("HD_" + h.ma, ky, h.chuDe, "TRAC_NGHIEM", h.tieu, h.cau,
                     h.doc, h.hinh, h.capDo, h.dung, join(chon(pool, h.dung, h.sai.size(), h.ma.hashCode())));
         }
     }
 
-    // ------------------------------------------------------------ tập viết nét (vận động tinh)
+    // ------------------------------------------------------------ tập viết nét (vận động tinh) - thuộc mảng Chữ và viết
     private static void taoNetViet(Gen g, ContentStore cs) {
         for (NetViet n : cs.netViet) {
             String nhom = n.capDo == 1 ? "Nét cơ bản" : (n.capDo == 2 ? "Nét cong, móc, khuyết" : "Nét nối liền");
             String cau = "Tô " + n.ten;
-            g.them("NET_TO_" + n.ma, Constants.NET, nhom, "TO_NET",
+            g.them("NET_TO_" + n.ma, Constants.CHU, nhom, "TO_NET",
                     cau, cau, cau + ". " + n.mota, "", n.capDo, n.ma, "");
         }
     }
