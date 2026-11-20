@@ -9,10 +9,13 @@ import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.dao.BaiHocDao;
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.content.ContentStore.Chu;
+import com.datn.smartkid.data.content.ContentStore.HoiDap;
 import com.datn.smartkid.data.content.ContentStore.Hinh;
 import com.datn.smartkid.data.content.ContentStore.Mau;
+import com.datn.smartkid.data.content.ContentStore.NetViet;
 import com.datn.smartkid.data.content.ContentStore.Puzzle;
 import com.datn.smartkid.data.content.ContentStore.Tranh;
+import com.datn.smartkid.data.content.ContentStore.Van;
 import com.datn.smartkid.data.content.ContentStore.Vat;
 import com.datn.smartkid.util.Constants;
 
@@ -105,6 +108,8 @@ public final class ContentImporter {
         taoSo(g, cs);
         taoMau(g, cs);
         taoHinh(g, cs);
+        taoHoiDap(g, cs);        // tư thế cầm bút, kỹ năng sống, quy luật... viết sẵn trong JSON
+        taoNetViet(g, cs);       // tô nét tập viết
         return g.ds;
     }
 
@@ -162,6 +167,41 @@ public final class ContentImporter {
                     "Ghép từ " + c.tu,
                     c.hinh + " Ghép thành từ " + c.tu, "Ghép thành từ " + tu, c.hinh,
                     c.capDo, tuNfc, join(the));
+        }
+
+        // ---- 4-5 tuổi: ghép vần đơn giản (thẻ chữ thường: phụ âm + vần + chữ gây nhiễu)
+        List<String> thuongAll = new ArrayList<>();
+        for (Chu c : cs.chu) thuongAll.add(Normalizer.normalize(c.thuong, Normalizer.Form.NFC));
+        for (Van v : cs.van) {
+            String t = Normalizer.normalize(v.tieng, Normalizer.Form.NFC);
+            long seed = v.ma.hashCode();
+            List<String> the = new ArrayList<>();
+            for (char ch : t.toCharArray()) the.add(String.valueOf(ch));
+            List<String> nhieu = new ArrayList<>(thuongAll);
+            nhieu.removeAll(the);
+            Collections.shuffle(nhieu, new Random(seed + 3));
+            for (int i = 0; i < 2 && i < nhieu.size(); i++) the.add(nhieu.get(i));
+            g.them("CHU_VAN_" + v.ma, Constants.CHU, "Ghép vần", "KEO_THA",
+                    "Ghép vần " + t,
+                    v.hinh + " Ghép thành tiếng " + t, "Ghép các chữ thành tiếng " + t, v.hinh,
+                    v.capDo, t, join(the));
+        }
+
+        // ---- 5-6 tuổi: củng cố thứ tự bảng chữ cái và tập đọc từ
+        for (int i = 0; i + 1 < cs.chu.size(); i += 2) {
+            Chu c = cs.chu.get(i), sau = cs.chu.get(i + 1);
+            g.them("CHU_SAU_" + c.ma, Constants.CHU, "Thứ tự bảng chữ cái", "TRAC_NGHIEM",
+                    "Sau chữ " + c.hoa, "Chữ nào đứng ngay sau chữ " + c.hoa + "?",
+                    "Chữ nào đứng ngay sau chữ " + c.doc + "?", "",
+                    3, sau.hoa, join(chon(hoaAll, sau.hoa, 3, c.ma.hashCode() + 21)));
+        }
+        List<String> hinhAll = new ArrayList<>();
+        for (Chu c : cs.chu) hinhAll.add(c.hinh);
+        for (Chu c : cs.chu) {
+            g.them("CHU_DOC_" + c.ma, Constants.CHU, "Tập đọc", "TRAC_NGHIEM",
+                    "Đọc từ " + c.tu.toLowerCase(VI), "Bé đọc từ rồi chọn hình đúng",
+                    "Bé hãy đọc từ " + c.tu.toLowerCase(VI) + " rồi chọn hình đúng", c.tu,
+                    3, c.hinh, join(chon(hinhAll, c.hinh, 3, c.ma.hashCode() + 31)));
         }
     }
 
@@ -337,6 +377,27 @@ public final class ContentImporter {
             String cau = "Ghép các mảnh thành " + p.ten;
             g.them("HINH_GHEP_" + p.ma, Constants.HINH, "Ghép hình", "TANGRAM",
                     "Ghép " + p.ten, cau, cau, "", p.capDo, p.ma, "");
+        }
+    }
+
+    // -------------------------------------------------- hỏi - đáp viết sẵn (JSON "hoiDap")
+    /** Tư thế - cầm bút (NET), kỹ năng sống & tâm lý (SONG), từ vựng (CHU), quy luật, phân loại, đo lường (HINH). */
+    private static void taoHoiDap(Gen g, ContentStore cs) {
+        for (HoiDap h : cs.hoiDap) {
+            List<String> pool = new ArrayList<>(h.sai);
+            pool.add(h.dung);
+            g.them("HD_" + h.ma, h.ky, h.chuDe, "TRAC_NGHIEM", h.tieu, h.cau,
+                    h.doc, h.hinh, h.capDo, h.dung, join(chon(pool, h.dung, h.sai.size(), h.ma.hashCode())));
+        }
+    }
+
+    // ------------------------------------------------------------ tập viết nét (vận động tinh)
+    private static void taoNetViet(Gen g, ContentStore cs) {
+        for (NetViet n : cs.netViet) {
+            String nhom = n.capDo == 1 ? "Nét cơ bản" : (n.capDo == 2 ? "Nét cong, móc, khuyết" : "Nét nối liền");
+            String cau = "Tô " + n.ten;
+            g.them("NET_TO_" + n.ma, Constants.NET, nhom, "TO_NET",
+                    cau, cau, cau + ". " + n.mota, "", n.capDo, n.ma, "");
         }
     }
 }

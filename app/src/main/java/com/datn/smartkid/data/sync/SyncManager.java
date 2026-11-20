@@ -345,7 +345,8 @@ public final class SyncManager {
             if (ten == null || ten.isEmpty()) ten = "Bé";
             Long ns = d.getLong("ngaySinh"), av = d.getLong("avatar"), cd = d.getLong("capDo");
             int cChu = li(d.getLong("capChu")), cSo = li(d.getLong("capSo")),
-                    cMau = li(d.getLong("capMau")), cHinh = li(d.getLong("capHinh"));
+                    cMau = li(d.getLong("capMau")), cHinh = li(d.getLong("capHinh")),
+                    cNet = li(d.getLong("capNet")), cSong = li(d.getLong("capSong"));
             if (local == null) {
                 HoSoBe b = new HoSoBe();
                 b.uid = kid;
@@ -354,6 +355,7 @@ public final class SyncManager {
                 b.avatar = av == null ? 0 : av.intValue();
                 b.capDo = cd == null ? 1 : cd.intValue();
                 b.capChu = cChu; b.capSo = cSo; b.capMau = cMau; b.capHinh = cHinh;
+                b.capNet = cNet; b.capSong = cSong;
                 b.capNhat = rc;
                 db.hoSoBeDao().insert(b);
             } else if (rc > local.capNhat) {
@@ -362,6 +364,7 @@ public final class SyncManager {
                 local.avatar = av == null ? 0 : av.intValue();
                 local.capDo = cd == null ? 1 : cd.intValue();
                 local.capChu = cChu; local.capSo = cSo; local.capMau = cMau; local.capHinh = cHinh;
+                local.capNet = cNet; local.capSong = cSong;
                 local.capNhat = rc;
                 db.hoSoBeDao().update(local);
             }
@@ -393,6 +396,8 @@ public final class SyncManager {
                 m.put("capSo", (long) be.capSo);
                 m.put("capMau", (long) be.capMau);
                 m.put("capHinh", (long) be.capHinh);
+                m.put("capNet", (long) be.capNet);
+                m.put("capSong", (long) be.capSong);
                 m.put("capNhat", be.capNhat);
                 m.put("daXoa", false);
                 cho(kd.set(m, SetOptions.merge()));

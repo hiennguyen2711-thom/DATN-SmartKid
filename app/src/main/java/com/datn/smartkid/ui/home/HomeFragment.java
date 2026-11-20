@@ -39,14 +39,17 @@ public class HomeFragment extends Fragment {
         vm.tongSao.observe(getViewLifecycleOwner(),
                 sao -> binding.tvSao.setText(String.valueOf(sao == null ? 0 : sao)));
 
-        // Bốn thẻ bật ra lần lượt khi mới vào màn hình
+        // Sáu thẻ (ba mảng nội dung) bật ra lần lượt khi mới vào màn hình
         if (savedInstanceState == null) {
-            View[] the = {binding.cardChu, binding.cardSo, binding.cardMau, binding.cardHinh};
+            View[] the = {binding.cardNet, binding.cardChu, binding.cardSo, binding.cardHinh,
+                    binding.cardMau, binding.cardSong};
             for (int i = 0; i < the.length; i++) Anim.popIn(the[i], 120L * i);
             Anim.hop(binding.imgMascot);
         }
 
+        binding.cardNet.setOnClickListener(v -> moKyNang(Constants.NET));
         binding.cardChu.setOnClickListener(v -> moKyNang(Constants.CHU));
+        binding.cardSong.setOnClickListener(v -> moKyNang(Constants.SONG));
         binding.cardSo.setOnClickListener(v -> moKyNang(Constants.SO));
         binding.cardMau.setOnClickListener(v -> moKyNang(Constants.MAU));
         binding.cardHinh.setOnClickListener(v -> moKyNang(Constants.HINH));

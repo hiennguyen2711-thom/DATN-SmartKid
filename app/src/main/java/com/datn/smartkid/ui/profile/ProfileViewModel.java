@@ -29,7 +29,7 @@ public class ProfileViewModel extends AndroidViewModel {
         be.ten = ten;
         be.avatar = avatar;
         be.ngaySinh = CapDo.ngaySinhTuTuoi(tuoi);
-        be.datCapTheoTuoi();                      // cấp khởi điểm theo tuổi cho cả 4 kỹ năng
+        be.datCapTheoTuoi();                      // cấp khởi điểm theo tuổi cho mọi kỹ năng
         repo.insert(be, id -> {
             hoSoMoiId.postValue(id);   // postValue: gọi được từ luồng nền
             SyncManager.lenLich(getApplication());

@@ -10,6 +10,9 @@ public final class Constants {
     public static final String SO = "SO";
     public static final String MAU = "MAU";
     public static final String HINH = "HINH";
+    // 2 kỹ năng bổ sung theo lộ trình độ tuổi: tập viết nét (vận động tinh) và kỹ năng sống & tâm lý
+    public static final String NET = "NET";
+    public static final String SONG = "SONG";
 
     // Avatar bé: lưu CHỈ SỐ (0..9) trong DB, hiển thị bằng hình vẽ trong drawable
     public static final String[] AVATARS = {"🦁", "🦉", "🐻", "🐰", "🐘", "🦊", "🐵", "🐧", "🦖", "🐱"};
@@ -32,10 +35,12 @@ public final class Constants {
 
     public static String tenKyNang(String ky) {
         switch (ky) {
-            case CHU:  return "Chữ cái";
+            case CHU:  return "Chữ và từ";
+            case NET:  return "Tập viết nét";
             case SO:   return "Số đếm";
             case MAU:  return "Màu sắc";
-            default:   return "Hình khối";
+            case SONG: return "Kỹ năng sống";
+            default:   return "Hình và quy luật";
         }
     }
 
@@ -44,8 +49,10 @@ public final class Constants {
         if (ky == null) return R.drawable.bg_chunk_sky;
         switch (ky) {
             case CHU:  return R.drawable.bg_chunk_coral;
+            case NET:  return R.drawable.bg_chunk_sky;
             case SO:   return R.drawable.bg_chunk_amber;
             case MAU:  return R.drawable.bg_chunk_violet;
+            case SONG: return R.drawable.bg_chunk_pink;
             default:   return R.drawable.bg_chunk_green;
         }
     }
@@ -54,8 +61,10 @@ public final class Constants {
         if (ky == null) return R.drawable.bg_badge_sky;
         switch (ky) {
             case CHU:  return R.drawable.bg_badge_coral;
+            case NET:  return R.drawable.bg_badge_sky;
             case SO:   return R.drawable.bg_badge_amber;
             case MAU:  return R.drawable.bg_badge_violet;
+            case SONG: return R.drawable.bg_badge_pink;
             default:   return R.drawable.bg_badge_green;
         }
     }

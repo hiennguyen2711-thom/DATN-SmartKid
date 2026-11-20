@@ -28,6 +28,16 @@ public final class ContentStore {
     public static class Manh { public int mauHex; public String mau; public float[] p; }
     public static class Puzzle { public String ma, ten; public int capDo; public final List<Manh> manh = new ArrayList<>(); }
 
+    /** Nét tập viết: doan = các đoạn nét (mỗi đoạn là dãy x,y chuẩn hóa 0..1, vẽ nối các điểm). */
+    public static class NetViet { public String ma, ten, mota; public int capDo; public final List<float[]> doan = new ArrayList<>(); }
+    /** Câu hỏi trắc nghiệm viết sẵn: dung = đáp án đúng, sai = các phương án nhiễu. */
+    public static class HoiDap {
+        public String ma, ky, chuDe, tieu, hinh, cau, doc, dung; public int capDo;
+        public final List<String> sai = new ArrayList<>();
+    }
+    /** Một tiếng để ghép vần, vd "cá" = c + á. */
+    public static class Van { public String ma, tieng, hinh; public int capDo; }
+
     private static ContentStore INSTANCE;
 
     public static synchronized ContentStore get(Context c) {
@@ -50,6 +60,9 @@ public final class ContentStore {
     public final List<Hinh> hinh = new ArrayList<>();
     public final List<Tranh> tranh = new ArrayList<>();
     public final List<Puzzle> puzzle = new ArrayList<>();
+    public final List<NetViet> netViet = new ArrayList<>();
+    public final List<HoiDap> hoiDap = new ArrayList<>();
+    public final List<Van> van = new ArrayList<>();
 
     private ContentStore(Context c) throws Exception {
         JSONObject root = new JSONObject(docAsset(c, "noi_dung.json"));
@@ -126,6 +139,44 @@ public final class ContentStore {
             }
             puzzle.add(x);
         }
+
+        a = root.optJSONArray("netViet");
+        if (a != null) {
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                NetViet x = new NetViet();
+                x.ma = o.getString("ma"); x.ten = o.getString("ten"); x.mota = o.optString("mota", "");
+                x.capDo = o.getInt("capDo");
+                JSONArray dd = o.getJSONArray("doan");
+                for (int k = 0; k < dd.length(); k++) x.doan.add(mangSo(dd.getJSONArray(k)));
+                netViet.add(x);
+            }
+        }
+
+        a = root.optJSONArray("hoiDap");
+        if (a != null) {
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                HoiDap x = new HoiDap();
+                x.ma = o.getString("ma"); x.ky = o.getString("ky"); x.chuDe = o.getString("chuDe");
+                x.tieu = o.getString("tieu"); x.hinh = o.optString("hinh", ""); x.cau = o.getString("cau");
+                x.doc = o.optString("doc", ""); x.dung = o.getString("dung"); x.capDo = o.getInt("capDo");
+                JSONArray s = o.getJSONArray("sai");
+                for (int k = 0; k < s.length(); k++) x.sai.add(s.getString(k));
+                hoiDap.add(x);
+            }
+        }
+
+        a = root.optJSONArray("van");
+        if (a != null) {
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                Van x = new Van();
+                x.ma = o.getString("ma"); x.tieng = o.getString("tieng");
+                x.hinh = o.optString("hinh", ""); x.capDo = o.getInt("capDo");
+                van.add(x);
+            }
+        }
     }
 
     private static void docNet(JSONArray a, List<Net> out) throws Exception {
@@ -159,6 +210,7 @@ public final class ContentStore {
     public Hinh hinhTheoMa(String ma) { for (Hinh h : hinh) if (h.ma.equals(ma)) return h; return null; }
     public Tranh tranhTheoMa(String ma) { for (Tranh t : tranh) if (t.ma.equals(ma)) return t; return null; }
     public Chu chuTheoHoa(String hoa) { for (Chu c : chu) if (c.hoa.equals(hoa)) return c; return null; }
+    public NetViet netTheoMa(String ma) { for (NetViet n : netViet) if (n.ma.equals(ma)) return n; return null; }
     public Puzzle puzzleTheoMa(String ma) { for (Puzzle p : puzzle) if (p.ma.equals(ma)) return p; return null; }
 
     /** Nhãn hiển thị của một mã: tên màu/hình (viết hoa chữ đầu) hoặc cặp hoa-thường của chữ cái; null nếu không phải. */

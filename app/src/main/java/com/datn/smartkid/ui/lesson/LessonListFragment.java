@@ -148,7 +148,8 @@ public class LessonListFragment extends Fragment {
         }
         int[] td = LessonListViewModel.tienDoCap(tatCa, capChon);
         binding.tvMoTaCap.setText("Cấp " + capChon + " – " + CapDo.ten(capChon)
-                + " (" + CapDo.tuoiCuaCap(capChon) + ") · đã học " + td[1] + "/" + td[0] + " bài");
+                + " (" + CapDo.tuoiCuaCap(capChon) + ") · " + CapDo.loTrinh(capChon)
+                + " · đã học " + td[1] + "/" + td[0] + " bài");
 
         adapter.submitList(LessonListViewModel.locTheoCap(tatCa, capChon));
     }

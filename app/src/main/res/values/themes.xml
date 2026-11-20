@@ -126,4 +126,21 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">24sp</item>
     </style>
+    <!-- Nhãn thẻ vừa và nhỏ: hàng có 2 hoặc 3 thẻ trên màn chính -->
+    <style name="SK.Tile.Label.Mid">
+        <item name="android:textSize">21sp</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="SK.Tile.Label.Small">
+        <item name="android:textSize">16sp</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <!-- Tiêu đề từng mảng nội dung trên màn chính -->
+    <style name="SK.Home.Section" parent="SK.Text.Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

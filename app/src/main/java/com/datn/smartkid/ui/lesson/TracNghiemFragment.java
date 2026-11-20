@@ -116,7 +116,7 @@ public class TracNghiemFragment extends BaseLessonFragment {
         } else {
             String h = LessonVisuals.hinh(bai);
             binding.tvHinh.setText(h);
-            binding.tvHinh.setTextSize(h.length() > 14 ? 34 : 72);
+            binding.tvHinh.setTextSize(h.length() > 14 ? 34 : (h.length() > 8 ? 48 : 72));
             binding.tvHinh.setVisibility(h.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }

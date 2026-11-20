@@ -148,6 +148,22 @@ public class CaiDatTab extends ScrollView {
         });
     }
 
+    /** Giải thích 3 giai đoạn học để phụ huynh biết cấp nào dành cho độ tuổi nào. */
+    private void loTrinhTheoTuoi() {
+        LinearLayout p = Ui.panel(ctx);
+        cot.addView(p, rong());
+        for (int cap = CapDo.DE; cap <= CapDo.KHO; cap++) {
+            TextView ten = Ui.chu(ctx, CapDo.tuoiCuaCap(cap) + " · " + CapDo.loTrinh(cap), 16, true);
+            p.addView(ten, rong());
+            TextView mo = Ui.chu(ctx, CapDo.moTaLoTrinh(cap), 14.5f, false);
+            mo.setTextColor(Ui.INK_SOFT);
+            LinearLayout.LayoutParams lp = rong();
+            lp.topMargin = dp(2);
+            lp.bottomMargin = cap == CapDo.KHO ? 0 : dp(12);
+            p.addView(mo, lp);
+        }
+    }
+
     private void nhanCap(TextView n, String ky, int cap) {
         n.setText(Constants.tenKyNang(ky) + ": Cấp " + cap + " – " + CapDo.ten(cap)
                 + " (" + CapDo.tuoiCuaCap(cap) + ")");
@@ -157,6 +173,9 @@ public class CaiDatTab extends ScrollView {
         cot.removeAllViews();
         tieuDe("Giới hạn thời gian mỗi ngày");
         luoiGioiHan();
+
+        tieuDe("Lộ trình theo độ tuổi");
+        loTrinhTheoTuoi();
 
         tieuDe("Cấp độ học của bé");
         capDoBe();

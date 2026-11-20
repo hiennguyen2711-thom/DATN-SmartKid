@@ -61,7 +61,7 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
     private static int icon(String loai) {
         switch (loai) {
-            case "TO_CHU": case "TO_MAU": return R.drawable.ic_pencil;
+            case "TO_CHU": case "TO_NET": case "TO_MAU": return R.drawable.ic_pencil;
             case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return R.drawable.ic_puzzle;
             default: return R.drawable.ic_tap;
         }

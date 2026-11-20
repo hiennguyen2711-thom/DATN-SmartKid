@@ -15,7 +15,7 @@ public interface KetQuaHocDao {
     long insert(KetQuaHoc kq);
 
     @Query("SELECT COALESCE((SELECT SUM(soSao) FROM ket_qua_hoc WHERE beId = :beId), 0) " +
-            "+ COALESCE((SELECT SUM(soSao) FROM ket_qua_game WHERE beId = :beId), 0)")
+            "+ COALESCE((SELECT SUM(soSao) FROM ket_qua_game WHERE beId = :beId AND loaiGame <> 'SAO_VANG'), 0)")
     LiveData<Integer> tongSao(int beId);
 
     @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId")
@@ -78,4 +78,12 @@ public interface KetQuaHocDao {
 
     @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
     int soLuotTu(int beId, long tu);
+
+    // Dành cho mini game: bé đã làm bài nào, và kỹ năng bé vừa học gần nhất
+    @Query("SELECT DISTINCT b.ma FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId WHERE k.beId = :beId")
+    List<String> maDaHoc(int beId);
+
+    @Query("SELECT b.kyNang FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId ORDER BY k.thoiDiem DESC LIMIT 1")
+    String kyNangGanNhat(int beId);
 }

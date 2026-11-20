@@ -38,4 +38,27 @@ public final class LessonVisuals {
         String t = ContentStore.get(c).nhan(code);
         return t != null ? t : code;
     }
+
+    /**
+     * Nhãn trên nút đáp án khi đã biết kỹ năng: mã "TIM" vừa là màu tím vừa là hình trái tim nên phải
+     * tra theo đúng kỹ năng. Chữ cái hiện cả hoa lẫn thường (Aa, Ăă...).
+     */
+    public static CharSequence nhanNut(Context c, String ky, String code) {
+        ContentStore cs = ContentStore.get(c);
+        if (Constants.CHU.equals(ky)) {
+            ContentStore.Chu ch = cs.chuTheoHoa(code);
+            if (ch != null) return ChuMau.capDoi(c, ch.hoa, ch.thuong);
+        } else if (Constants.HINH.equals(ky)) {
+            ContentStore.Hinh h = cs.hinhTheoMa(code);
+            if (h != null) return hoaDau(h.ten);
+        } else if (Constants.MAU.equals(ky)) {
+            ContentStore.Mau m = cs.mauTheoMa(code);
+            if (m != null) return hoaDau(m.ten);
+        }
+        return code;
+    }
+
+    private static String hoaDau(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
 }
