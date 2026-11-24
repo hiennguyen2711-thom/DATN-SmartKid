@@ -2,6 +2,9 @@ name = "smartkid-ai"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
+[placement]
+region = "gcp:us-east4"
+
 [vars]
-# Mã model Gemini (không phải bí mật). Đổi ở đây nếu Worker báo lỗi 502
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL_DU_PHONG = "gemini-3.1-flash-lite"

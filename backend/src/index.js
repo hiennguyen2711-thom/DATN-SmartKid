@@ -49,25 +49,37 @@ function bangNhau(a, b) {
 
 /** Gọi Gemini, ép trả JSON, trả về đối tượng đã parse. */
 async function goiGemini(env, heThong, contents, maxTokens) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: heThong }] },
-      contents,
-      generationConfig: { responseMimeType: "application/json", temperature: 0.6, maxOutputTokens: maxTokens },
-    }),
-  });
-  if (!res.ok) {
-  console.log("Gemini loi", res.status, (await res.text()).slice(0, 300));
-  throw new LoiGemini(res.status);
-}
-  const data = await res.json();
-  const parts = data?.candidates?.[0]?.content?.parts ?? [];
-  const text = parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-  const sach = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-  return JSON.parse(sach);
+  const models = [env.GEMINI_MODEL, env.GEMINI_MODEL_DU_PHONG].filter(Boolean);
+  let loiCuoi = 500;
+
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    for (let lan = 0; lan < 2; lan++) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: heThong }] },
+          contents,
+          generationConfig: { responseMimeType: "application/json", maxOutputTokens: maxTokens },
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts ?? [];
+        const text = parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+        const sach = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+        return JSON.parse(sach);
+      }
+
+      loiCuoi = res.status;
+      console.log("Gemini loi", model, res.status, (await res.text()).slice(0, 300));
+      if (res.status !== 503 && res.status !== 500) throw new LoiGemini(res.status); // lỗi khác (400, 403, 429...) thì dừng ngay
+      await new Promise((r) => setTimeout(r, 800));                                   // quá tải: chờ rồi thử lại
+    }
+  }
+  throw new LoiGemini(loiCuoi);
 }
 
 async function baoCao(body, env) {
