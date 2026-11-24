@@ -21,8 +21,9 @@ import com.datn.smartkid.util.Ngay;
 import com.datn.smartkid.util.Ui;
 
 public class TongQuanTab extends ScrollView {
-    private static final int[] MAU = {0xFFFF7B7B, 0xFFFFCB3D, 0xFFA58BFF, 0xFF5ED68E};
-    private static final String[] KY = {Constants.CHU, Constants.SO, Constants.MAU, Constants.HINH};
+    private static final String[] KY = {Constants.CHU, Constants.SO,
+            Constants.MAU, Constants.HINH, Constants.SONG};
+    private static final int[] MAU = {0xFFFF7B7B, 0xFFFFCB3D, 0xFFA58BFF, 0xFF5ED68E, 0xFFFF8FB1};
     private final LinearLayout cot;
 
     public TongQuanTab(Context c, int beId) {
@@ -40,8 +41,8 @@ public class TongQuanTab extends ScrollView {
             int bai = db.ketQuaHocDao().soBaiKhacNhau(beId);
             int sao = db.ketQuaHocDao().tongSaoNhanh(beId) + db.ketQuaGameDao().tongSaoNhanh(beId);
             int giay = db.ketQuaHocDao().giayTu(beId, tu) + db.ketQuaGameDao().giayTu(beId, tu);
-            int[] phanTram = new int[4];
-            for (int i = 0; i < 4; i++) {
+            int[] phanTram = new int[KY.length];
+            for (int i = 0; i < KY.length; i++) {
                 int tong = db.baiHocDao().demTheoKyNang(KY[i]);
                 int da = db.ketQuaHocDao().soBaiDaHoc(beId, KY[i]);
                 phanTram[i] = tong == 0 ? 0 : da * 100 / tong;
@@ -90,7 +91,7 @@ public class TongQuanTab extends ScrollView {
         LinearLayout panel = Ui.panel(c);
         cot.addView(panel, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < KY.length; i++) {
             LinearLayout dong = new LinearLayout(c);
             dong.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -119,7 +120,7 @@ public class TongQuanTab extends ScrollView {
             LinearLayout.LayoutParams lpPb = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(18));
             lpPb.topMargin = dp(6);
-            lpPb.bottomMargin = i == 3 ? 0 : dp(14);
+            lpPb.bottomMargin = i == KY.length - 1 ? 0 : dp(14);
             panel.addView(pb, lpPb);
         }
     }

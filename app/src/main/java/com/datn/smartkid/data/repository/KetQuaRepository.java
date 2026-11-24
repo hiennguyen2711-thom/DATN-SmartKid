@@ -10,7 +10,14 @@ import com.datn.smartkid.data.local.dao.KetQuaHocDao;
 import com.datn.smartkid.data.local.dao.TienDoBaiDao;
 import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import com.datn.smartkid.data.local.entity.TienDoBai;
+import com.datn.smartkid.util.AdaptiveEngine;
+import com.datn.smartkid.util.CapDo;
+import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.Sm2;
+import com.datn.smartkid.data.local.entity.BaiHoc;
+import com.datn.smartkid.data.local.entity.HoSoBe;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import java.util.List;
 
@@ -25,6 +32,10 @@ public class KetQuaRepository {
         dao = db.ketQuaHocDao();
         tienDoDao = db.tienDoBaiDao();
     }
+
+    // Cấp độ KHÔNG còn tự tăng/giảm theo kết quả làm bài: cấp mở theo tuổi hoặc khi bé học xong cấp trước
+    // (xem LessonListFragment.moCap). CAP_TB không còn được ghi, chỉ giữ để không lỗi dữ liệu cũ.
+    public static final String CAP_DOI = "cap_doi_", CAP_TB = "cap_tb_";
 
     public LiveData<Integer> tongSao(int beId) { return dao.tongSao(beId); }
 

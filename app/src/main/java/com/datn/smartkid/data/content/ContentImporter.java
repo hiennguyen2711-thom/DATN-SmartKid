@@ -9,10 +9,13 @@ import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.dao.BaiHocDao;
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.content.ContentStore.Chu;
+import com.datn.smartkid.data.content.ContentStore.HoiDap;
 import com.datn.smartkid.data.content.ContentStore.Hinh;
 import com.datn.smartkid.data.content.ContentStore.Mau;
+import com.datn.smartkid.data.content.ContentStore.NetViet;
 import com.datn.smartkid.data.content.ContentStore.Puzzle;
 import com.datn.smartkid.data.content.ContentStore.Tranh;
+import com.datn.smartkid.data.content.ContentStore.Van;
 import com.datn.smartkid.data.content.ContentStore.Vat;
 import com.datn.smartkid.util.Constants;
 
@@ -50,6 +53,7 @@ public final class ContentImporter {
                 SharedPreferences sp = app.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE);
                 AppDatabase db = AppDatabase.getInstance(app);
                 BaiHocDao dao = db.baiHocDao();
+                datLaiCapTheoTuoiMotLan(db, sp);
                 if (dao.dem() > 0 && sp.getInt(KEY, 0) >= cs.version) return;
 
                 List<BaiHoc> ds = taoTatCa(cs);
@@ -80,6 +84,21 @@ public final class ContentImporter {
         });
     }
 
+    /**
+     * Trước đây cấp của bé bị tự tăng/giảm theo 5 lần làm bài gần nhất. Luật mới: mở cấp theo tuổi hoặc khi học xong
+     * cấp trước. Chạy MỘT lần: đưa cấp lưu trong hồ sơ về đúng theo tuổi (cấp bị tăng sớm sẽ khóa lại).
+     */
+    private static void datLaiCapTheoTuoiMotLan(AppDatabase db, SharedPreferences sp) {
+        final String co = "cap_theo_tuoi_v1";
+        if (sp.getBoolean(co, false)) return;
+        for (com.datn.smartkid.data.local.entity.HoSoBe be : db.hoSoBeDao().tatCaSync()) {
+            be.datCapTheoTuoi();
+            be.capNhat = System.currentTimeMillis();
+            db.hoSoBeDao().update(be);
+        }
+        sp.edit().putBoolean(co, true).apply();
+    }
+
     // ------------------------------------------------------------------ bộ sinh bài
     private static final class Gen {
         final List<BaiHoc> ds = new ArrayList<>();
@@ -101,10 +120,15 @@ public final class ContentImporter {
 
     private static List<BaiHoc> taoTatCa(ContentStore cs) throws Exception {
         Gen g = new Gen();
+        // Mảng "Chữ và viết" = tập viết nét + chữ cái. Trong mỗi cấp, bài viết (tư thế cầm bút, tô nét)
+        // sinh TRƯỚC nên có thuTu nhỏ hơn và đứng đầu danh sách: bé luyện cầm bút/nét cơ bản rồi mới sang chữ.
+        taoHoiDap(g, cs, true);  // tư thế ngồi viết, cầm bút (JSON ky = NET) -> gộp vào CHU
+        taoNetViet(g, cs);       // tô nét tập viết -> gộp vào CHU
         taoChuCai(g, cs);
         taoSo(g, cs);
         taoMau(g, cs);
         taoHinh(g, cs);
+        taoHoiDap(g, cs, false); // từ vựng (CHU), kỹ năng sống (SONG), quy luật... viết sẵn trong JSON
         return g.ds;
     }
 
@@ -163,10 +187,47 @@ public final class ContentImporter {
                     c.hinh + " Ghép thành từ " + c.tu, "Ghép thành từ " + tu, c.hinh,
                     c.capDo, tuNfc, join(the));
         }
+
+        // ---- 4-5 tuổi: ghép vần đơn giản (thẻ chữ thường: phụ âm + vần + chữ gây nhiễu)
+        List<String> thuongAll = new ArrayList<>();
+        for (Chu c : cs.chu) thuongAll.add(Normalizer.normalize(c.thuong, Normalizer.Form.NFC));
+        for (Van v : cs.van) {
+            String t = Normalizer.normalize(v.tieng, Normalizer.Form.NFC);
+            long seed = v.ma.hashCode();
+            List<String> the = new ArrayList<>();
+            for (char ch : t.toCharArray()) the.add(String.valueOf(ch));
+            List<String> nhieu = new ArrayList<>(thuongAll);
+            nhieu.removeAll(the);
+            Collections.shuffle(nhieu, new Random(seed + 3));
+            for (int i = 0; i < 2 && i < nhieu.size(); i++) the.add(nhieu.get(i));
+            g.them("CHU_VAN_" + v.ma, Constants.CHU, "Ghép vần", "KEO_THA",
+                    "Ghép vần " + t,
+                    v.hinh + " Ghép thành tiếng " + t, "Ghép các chữ thành tiếng " + t, v.hinh,
+                    v.capDo, t, join(the));
+        }
+
+        // ---- 5-6 tuổi: củng cố thứ tự bảng chữ cái và tập đọc từ
+        for (int i = 0; i + 1 < cs.chu.size(); i += 2) {
+            Chu c = cs.chu.get(i), sau = cs.chu.get(i + 1);
+            g.them("CHU_SAU_" + c.ma, Constants.CHU, "Thứ tự bảng chữ cái", "TRAC_NGHIEM",
+                    "Sau chữ " + c.hoa, "Chữ nào đứng ngay sau chữ " + c.hoa + "?",
+                    "Chữ nào đứng ngay sau chữ " + c.doc + "?", "",
+                    3, sau.hoa, join(chon(hoaAll, sau.hoa, 3, c.ma.hashCode() + 21)));
+        }
+        List<String> hinhAll = new ArrayList<>();
+        for (Chu c : cs.chu) hinhAll.add(c.hinh);
+        for (Chu c : cs.chu) {
+            g.them("CHU_DOC_" + c.ma, Constants.CHU, "Tập đọc", "TRAC_NGHIEM",
+                    "Đọc từ " + c.tu.toLowerCase(VI), "Bé đọc từ rồi chọn hình đúng",
+                    "Bé hãy đọc từ " + c.tu.toLowerCase(VI) + " rồi chọn hình đúng", c.tu,
+                    3, c.hinh, join(chon(hinhAll, c.hinh, 3, c.ma.hashCode() + 31)));
+        }
     }
 
     // ------------------------------------------------------------------- số
-    private static int capSo(int n) { return n <= 5 ? 1 : (n <= 10 ? 2 : 3); }
+    // Phạm vi 0..10 (đúng kế hoạch: "đếm số và phép tính đơn giản trong phạm vi 10").
+    // Cấp 1 (Dễ): số 0-5 · Cấp 2 (Vừa): 6-8 · Cấp 3 (Khó): 9-10 và các bài so sánh sát nhau.
+    private static int capSo(int n) { return n <= 5 ? 1 : (n <= 8 ? 2 : 3); }
 
     /** Đáp án + các số gần đáp án làm phương án nhiễu. */
     private static List<String> gan(int dung, int min, int max) {
@@ -183,33 +244,61 @@ public final class ContentImporter {
         return r;
     }
 
+    private static String lap(String s, int n) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) sb.append(s);
+        return sb.toString();
+    }
+
     private static void taoSo(Gen g, ContentStore cs) throws Exception {
         int max = cs.soToiDa;
 
+        // Xen kẽ theo từng số: nhận biết (học mới) -> đếm -> tô số (luyện tập) -> số liền sau
         for (int n = 0; n <= max; n++) {
             g.them("SO_NB_" + n, Constants.SO, "Nhận biết số", "TRAC_NGHIEM",
                     "Số " + n, "Chạm vào số " + n, "Chạm vào số " + n, "",
                     capSo(n), String.valueOf(n), join(gan(n, 0, max)));
-        }
-        for (int n = 1; n <= max; n++) {
-            String vat = cs.soVat.get(n % cs.soVat.size());
-            g.them("SO_DEM_" + n, Constants.SO, "Đếm", "DEM",
-                    "Đếm " + n, "Bé hãy đếm xem có mấy hình nhé?", "Bé hãy đếm xem có tất cả mấy hình?", vat,
-                    capSo(n), String.valueOf(n), join(gan(n, 1, max)));
-        }
-        for (int n = 0; n <= 9; n++) {
-            g.them("SO_TO_" + n, Constants.SO, "Tô số", "TO_CHU",
-                    "Tô số " + n, "Tô theo nét số " + n, "Tô theo nét số " + n, "",
-                    n <= 5 ? 1 : 2, String.valueOf(n), "");
-        }
-        for (int n = 0; n < max; n++) {
-            int ds = n + 1;
-            g.them("SO_LS_" + n, Constants.SO, "Số liền sau", "TRAC_NGHIEM",
-                    "Sau số " + n, "Số nào đứng ngay sau số " + n + "?", "Số nào đứng ngay sau số " + n + "?", "",
-                    capSo(n), String.valueOf(ds), join(gan(ds, 0, max)));
+            if (n >= 1) {
+                String vat = cs.soVat.get(n % cs.soVat.size());
+                g.them("SO_DEM_" + n, Constants.SO, "Đếm", "DEM",
+                        "Đếm " + n, "Bé hãy đếm xem có mấy hình nhé?", "Bé hãy đếm xem có tất cả mấy hình?", vat,
+                        capSo(n), String.valueOf(n), join(gan(n, 1, max)));
+            }
+            if (n <= 9) {
+                g.them("SO_TO_" + n, Constants.SO, "Tô số", "TO_CHU",
+                        "Tô số " + n, "Tô theo nét số " + n, "Tô theo nét số " + n, "",
+                        capSo(n), String.valueOf(n), "");
+            }
+            if (n < max) {
+                int ds = n + 1;
+                g.them("SO_LS_" + n, Constants.SO, "Số liền sau", "TRAC_NGHIEM",
+                        "Sau số " + n, "Số nào đứng ngay sau số " + n + "?", "Số nào đứng ngay sau số " + n + "?", "",
+                        capSo(ds), String.valueOf(ds), join(gan(ds, 0, max)));
+            }
         }
 
-        // Phép cộng: a + b, a <= b
+        // Nhiều hơn - Ít hơn: hai nhóm đồ vật hai bên, bé chọn bên nhiều hơn (hoặc ít hơn)
+        for (int b = 2; b <= max; b++) {
+            for (int a = 1; a < b; a++) {
+                int cap;
+                if (b <= 5 && b - a >= 2) cap = 1;
+                else if (b >= 6 && b <= 8 && b - a >= 3) cap = 2;
+                else if (b >= 9 || b - a == 1) cap = 3;
+                else continue;
+                boolean nhieuHon = ((a + b) % 2 == 0);                  // xen kẽ "nhiều hơn" / "ít hơn"
+                boolean lonBenTrai = ((a * 7 + b * 3) % 2 == 0);        // vị trí nhóm lớn: cố định theo cặp số
+                int trai = lonBenTrai ? b : a, phai = lonBenTrai ? a : b;
+                String dung = (nhieuHon == lonBenTrai) ? "Bên trái" : "Bên phải";
+                String vat = cs.soVat.get((a + b) % cs.soVat.size());
+                String cau = nhieuHon ? "Bên nào có nhiều hơn?" : "Bên nào có ít hơn?";
+                g.them("SO_SS_" + a + "_" + b, Constants.SO, "Nhiều hơn - Ít hơn", "TRAC_NGHIEM",
+                        (nhieuHon ? "Nhiều hơn: " : "Ít hơn: ") + a + " và " + b, cau, cau,
+                        lap(vat, trai) + "  |  " + lap(vat, phai),
+                        cap, dung, "Bên trái,Bên phải");
+            }
+        }
+
+        // Phép cộng: a + b, a <= b (có hình ảnh nhóm đồ vật)
         JSONArray cong = cs.cong;
         for (int i = 0; i < cong.length(); i++) {
             JSONObject o = cong.getJSONObject(i);
@@ -307,6 +396,34 @@ public final class ContentImporter {
             String cau = "Ghép các mảnh thành " + p.ten;
             g.them("HINH_GHEP_" + p.ma, Constants.HINH, "Ghép hình", "TANGRAM",
                     "Ghép " + p.ten, cau, cau, "", p.capDo, p.ma, "");
+        }
+    }
+
+    // -------------------------------------------------- hỏi - đáp viết sẵn (JSON "hoiDap")
+    /**
+     * Tư thế - cầm bút (JSON ky = NET, nay thuộc CHU), kỹ năng sống & tâm lý (SONG), từ vựng (CHU),
+     * quy luật, phân loại, đo lường (HINH).
+     * chiViet = true: chỉ sinh các bài ky NET; false: sinh các bài còn lại.
+     */
+    private static void taoHoiDap(Gen g, ContentStore cs, boolean chiViet) {
+        for (HoiDap h : cs.hoiDap) {
+            boolean laViet = Constants.NET.equals(h.ky);
+            if (laViet != chiViet) continue;
+            String ky = laViet ? Constants.CHU : h.ky;
+            List<String> pool = new ArrayList<>(h.sai);
+            pool.add(h.dung);
+            g.them("HD_" + h.ma, ky, h.chuDe, "TRAC_NGHIEM", h.tieu, h.cau,
+                    h.doc, h.hinh, h.capDo, h.dung, join(chon(pool, h.dung, h.sai.size(), h.ma.hashCode())));
+        }
+    }
+
+    // ------------------------------------------------------------ tập viết nét (vận động tinh) - thuộc mảng Chữ và viết
+    private static void taoNetViet(Gen g, ContentStore cs) {
+        for (NetViet n : cs.netViet) {
+            String nhom = n.capDo == 1 ? "Nét cơ bản" : (n.capDo == 2 ? "Nét cong, móc, khuyết" : "Nét nối liền");
+            String cau = "Tô " + n.ten;
+            g.them("NET_TO_" + n.ma, Constants.CHU, nhom, "TO_NET",
+                    cau, cau, cau + ". " + n.mota, "", n.capDo, n.ma, "");
         }
     }
 }

@@ -10,13 +10,20 @@ public final class Constants {
     public static final String SO = "SO";
     public static final String MAU = "MAU";
     public static final String HINH = "HINH";
+    // Kỹ năng sống & tâm lý là mảng riêng. NET (tập viết nét) đã GỘP vào CHU: bài tô nét nay có kyNang = CHU.
+    // Hằng NET chỉ còn để đọc dữ liệu cũ (cột capNet, đồng bộ); không dùng làm kỹ năng hiển thị nữa.
+    public static final String NET = "NET";
+    public static final String SONG = "SONG";
 
-    // Avatar bé: lưu CHỈ SỐ (0..5) trong DB, hiển thị bằng hình vẽ trong drawable
-    public static final String[] AVATARS = {"🐰", "🐻", "🐱", "🐶", "🦊", "🐼"};
+    // Avatar bé: lưu CHỈ SỐ (0..9) trong DB, hiển thị bằng hình vẽ trong drawable
+    public static final String[] AVATARS = {"🦁", "🦉", "🐻", "🐰", "🐘", "🦊", "🐵", "🐧", "🦖", "🐱"};
     public static final int[] AVATAR_RES = {
-            R.drawable.av_tho, R.drawable.av_gau, R.drawable.av_meo,
-            R.drawable.av_cho, R.drawable.av_cao, R.drawable.av_panda};
-    public static final String[] AVATAR_TEN = {"Thỏ", "Gấu", "Mèo", "Chó", "Cáo", "Gấu trúc"};
+            R.drawable.av_lion, R.drawable.av_owl, R.drawable.av_bear,
+            R.drawable.av_rabbit, R.drawable.av_elephant, R.drawable.av_fox,
+            R.drawable.av_monkey, R.drawable.av_penguin, R.drawable.av_dino,
+            R.drawable.av_cat};
+    public static final String[] AVATAR_TEN = {"Sư tử", "Cú mèo", "Gấu", "Thỏ", "Voi",
+            "Cáo", "Khỉ", "Chim cánh cụt", "Khủng long", "Mèo"};
 
     public static int avatar(int i) {
         return AVATAR_RES[Math.max(0, Math.min(i, AVATAR_RES.length - 1))];
@@ -29,10 +36,12 @@ public final class Constants {
 
     public static String tenKyNang(String ky) {
         switch (ky) {
-            case CHU:  return "Chữ cái";
+            case CHU:  return "Chữ và viết";
+            case NET:  return "Chữ và viết";
             case SO:   return "Số đếm";
             case MAU:  return "Màu sắc";
-            default:   return "Hình khối";
+            case SONG: return "Kỹ năng sống";
+            default:   return "Hình và quy luật";
         }
     }
 
@@ -41,8 +50,10 @@ public final class Constants {
         if (ky == null) return R.drawable.bg_chunk_sky;
         switch (ky) {
             case CHU:  return R.drawable.bg_chunk_coral;
+            case NET:  return R.drawable.bg_chunk_sky;
             case SO:   return R.drawable.bg_chunk_amber;
             case MAU:  return R.drawable.bg_chunk_violet;
+            case SONG: return R.drawable.bg_chunk_pink;
             default:   return R.drawable.bg_chunk_green;
         }
     }
@@ -51,8 +62,10 @@ public final class Constants {
         if (ky == null) return R.drawable.bg_badge_sky;
         switch (ky) {
             case CHU:  return R.drawable.bg_badge_coral;
+            case NET:  return R.drawable.bg_badge_sky;
             case SO:   return R.drawable.bg_badge_amber;
             case MAU:  return R.drawable.bg_badge_violet;
+            case SONG: return R.drawable.bg_badge_pink;
             default:   return R.drawable.bg_badge_green;
         }
     }

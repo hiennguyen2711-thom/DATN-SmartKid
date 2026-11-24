@@ -7,7 +7,8 @@ public final class LessonRouter {
 
     public static int diemDen(String loaiBai) {
         switch (loaiBai) {
-            case "TO_CHU":    return R.id.toChuFragment;
+            case "TO_CHU":
+            case "TO_NET":    return R.id.toChuFragment;       // tô nét dùng chung màn tô với tô chữ
             case "KEO_THA":
             case "PHAN_LOAI": return R.id.keoThaFragment;
             case "MAU_CHON":  return R.id.mauChonFragment;

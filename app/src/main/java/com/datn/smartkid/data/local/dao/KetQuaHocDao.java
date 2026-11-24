@@ -15,7 +15,7 @@ public interface KetQuaHocDao {
     long insert(KetQuaHoc kq);
 
     @Query("SELECT COALESCE((SELECT SUM(soSao) FROM ket_qua_hoc WHERE beId = :beId), 0) " +
-            "+ COALESCE((SELECT SUM(soSao) FROM ket_qua_game WHERE beId = :beId), 0)")
+            "+ COALESCE((SELECT SUM(soSao) FROM ket_qua_game WHERE beId = :beId AND loaiGame <> 'SAO_VANG'), 0)")
     LiveData<Integer> tongSao(int beId);
 
     @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId")
@@ -29,6 +29,12 @@ public interface KetQuaHocDao {
     @Query("SELECT k.* FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
             "WHERE k.beId = :beId AND b.kyNang = :ky ORDER BY k.thoiDiem DESC LIMIT 5")
     List<KetQuaHoc> gan5(int beId, String ky);
+
+    /** 5 lần làm gần nhất của kỹ năng ở ĐÚNG cấp đang học, tính từ mốc :tu (lần đổi cấp gần nhất). */
+    @Query("SELECT k.* FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId AND b.kyNang = :ky AND b.capDo = :cap AND k.thoiDiem > :tu " +
+            "ORDER BY k.thoiDiem DESC LIMIT 5")
+    List<KetQuaHoc> gan5CapDo(int beId, String ky, int cap, long tu);
 
     // Dùng cho Nhiệm vụ hàng ngày (và huy hiệu ở GĐ 7)
     @Query("SELECT COUNT(*) FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
@@ -50,6 +56,8 @@ public interface KetQuaHocDao {
     List<Long> cacNgayHoc(int beId, long lech);
     @Query("SELECT COUNT(DISTINCT baiHocId) FROM ket_qua_hoc WHERE beId = :beId")
     int soBaiKhacNhau(int beId);
+    @Query("SELECT DISTINCT baiHocId FROM ket_qua_hoc WHERE beId = :beId")
+    List<Integer> idDaHoc(int beId);          // luồng nền: các bài bé đã làm xong ít nhất một lần
 
     @Query("SELECT COALESCE(SUM(thoiGianGiay), 0) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
     int giayTu(int beId, long tu);
@@ -72,4 +80,12 @@ public interface KetQuaHocDao {
 
     @Query("SELECT COUNT(*) FROM ket_qua_hoc WHERE beId = :beId AND thoiDiem >= :tu")
     int soLuotTu(int beId, long tu);
+
+    // Dành cho mini game: bé đã làm bài nào, và kỹ năng bé vừa học gần nhất
+    @Query("SELECT DISTINCT b.ma FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId WHERE k.beId = :beId")
+    List<String> maDaHoc(int beId);
+
+    @Query("SELECT b.kyNang FROM ket_qua_hoc k JOIN bai_hoc b ON b.id = k.baiHocId " +
+            "WHERE k.beId = :beId ORDER BY k.thoiDiem DESC LIMIT 1")
+    String kyNangGanNhat(int beId);
 }

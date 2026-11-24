@@ -60,21 +60,23 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Bộ lọc cấp/chủ đề: chưa dùng, giữ chỗ cho giai đoạn sau -->
-    <HorizontalScrollView
+    <!-- 3 tab cấp độ Dễ / Vừa / Khó (tạo trong LessonListFragment) -->
+    <LinearLayout
+        android:id="@+id/llCap"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
-        android:visibility="gone">
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal" />
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipCap"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true" />
-    </HorizontalScrollView>
+    <TextView
+        android:id="@+id/tvMoTaCap"
+        style="@style/SK.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textColor="@color/sk_ink_soft"
+        android:textSize="14sp" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"

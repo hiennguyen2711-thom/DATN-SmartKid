@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
 @Database(entities = {HoSoBe.class, BaiHoc.class, KetQuaHoc.class, PhanThuong.class,
         BePhanThuong.class, BaoCaoAI.class, LichSuHoiThoai.class, TienDoBai.class,
         KetQuaGame.class},
-        version = 6, exportSchema = false)
+        version = 8, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract HoSoBeDao hoSoBeDao();
@@ -58,6 +58,26 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** 6 -> 7: cấp độ riêng từng kỹ năng. Bé cũ giữ nguyên (0 = dùng cấp chung), không mất dữ liệu. */
+    static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            for (String c : new String[]{"capChu", "capSo", "capMau", "capHinh"}) {
+                db.execSQL("ALTER TABLE ho_so_be ADD COLUMN " + c + " INTEGER NOT NULL DEFAULT 0");
+            }
+        }
+    };
+
+    /** 7 -> 8: thêm cấp độ cho kỹ năng Tập viết nét và Kỹ năng sống. Bé cũ giữ nguyên (0 = dùng cấp chung). */
+    static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            for (String c : new String[]{"capNet", "capSong"}) {
+                db.execSQL("ALTER TABLE ho_so_be ADD COLUMN " + c + " INTEGER NOT NULL DEFAULT 0");
+            }
+        }
+    };
+
     public static final ExecutorService IO = Executors.newFixedThreadPool(2);
 
     private static volatile AppDatabase INSTANCE;
@@ -69,7 +89,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     // Bài học KHÔNG còn nạp ở đây nữa: ContentImporter nạp từ assets/noi_dung.json
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "smartkid.db")
-                            .addMigrations(MIGRATION_5_6)
+                            .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                             .fallbackToDestructiveMigration()
                             .build();
                 }

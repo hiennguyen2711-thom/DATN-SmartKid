@@ -344,6 +344,9 @@ public final class SyncManager {
             String ten = d.getString("ten");
             if (ten == null || ten.isEmpty()) ten = "Bé";
             Long ns = d.getLong("ngaySinh"), av = d.getLong("avatar"), cd = d.getLong("capDo");
+            int cChu = li(d.getLong("capChu")), cSo = li(d.getLong("capSo")),
+                    cMau = li(d.getLong("capMau")), cHinh = li(d.getLong("capHinh")),
+                    cNet = li(d.getLong("capNet")), cSong = li(d.getLong("capSong"));
             if (local == null) {
                 HoSoBe b = new HoSoBe();
                 b.uid = kid;
@@ -351,6 +354,8 @@ public final class SyncManager {
                 b.ngaySinh = ns == null ? 0 : ns;
                 b.avatar = av == null ? 0 : av.intValue();
                 b.capDo = cd == null ? 1 : cd.intValue();
+                b.capChu = cChu; b.capSo = cSo; b.capMau = cMau; b.capHinh = cHinh;
+                b.capNet = cNet; b.capSong = cSong;
                 b.capNhat = rc;
                 db.hoSoBeDao().insert(b);
             } else if (rc > local.capNhat) {
@@ -358,6 +363,8 @@ public final class SyncManager {
                 local.ngaySinh = ns == null ? 0 : ns;
                 local.avatar = av == null ? 0 : av.intValue();
                 local.capDo = cd == null ? 1 : cd.intValue();
+                local.capChu = cChu; local.capSo = cSo; local.capMau = cMau; local.capHinh = cHinh;
+                local.capNet = cNet; local.capSong = cSong;
                 local.capNhat = rc;
                 db.hoSoBeDao().update(local);
             }
@@ -385,6 +392,12 @@ public final class SyncManager {
                 m.put("ngaySinh", be.ngaySinh);
                 m.put("avatar", (long) be.avatar);
                 m.put("capDo", (long) be.capDo);
+                m.put("capChu", (long) be.capChu);
+                m.put("capSo", (long) be.capSo);
+                m.put("capMau", (long) be.capMau);
+                m.put("capHinh", (long) be.capHinh);
+                m.put("capNet", (long) be.capNet);
+                m.put("capSong", (long) be.capSong);
                 m.put("capNhat", be.capNhat);
                 m.put("daXoa", false);
                 cho(kd.set(m, SetOptions.merge()));
@@ -576,6 +589,8 @@ public final class SyncManager {
 
     // ------------------------------------------------------------------ tiện ích
     /** Chờ một tác vụ Firebase trên luồng nền; quá hạn (mất mạng) thì ném lỗi để không treo mãi. */
+    private static int li(Long v) { return v == null ? 0 : v.intValue(); }
+
     private static <T> T cho(Task<T> t) throws Exception {
         return Tasks.await(t, CHO_MS, TimeUnit.MILLISECONDS);
     }

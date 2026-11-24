@@ -1,6 +1,5 @@
 package com.datn.smartkid.data.local.dao;
 
-import com.datn.smartkid.data.local.model.IdMa;
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -9,6 +8,7 @@ import androidx.room.Update;
 
 import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.model.BaiHocItem;
+import com.datn.smartkid.data.local.model.IdMa;
 
 import java.util.List;
 
@@ -28,6 +28,8 @@ public interface BaiHocDao {
 
     @Query("SELECT * FROM bai_hoc WHERE id = :id")
     LiveData<BaiHoc> getById(int id);
+    @Query("SELECT * FROM bai_hoc WHERE id = :id LIMIT 1")
+    BaiHoc theoIdSync(int id);           // luồng nền
 
     @Query("SELECT b.*, " +
             "COALESCE(MAX(k.soSao), 0) as saoTotNhat, " +
@@ -40,6 +42,10 @@ public interface BaiHocDao {
             "GROUP BY b.id " +
             "ORDER BY b.capDo, b.thuTu, b.id")
     LiveData<List<BaiHocItem>> danhSachVoiTienDo(String ky, int beId);
+    @Query("SELECT * FROM bai_hoc WHERE kyNang = :ky ORDER BY capDo, thuTu, id")
+    List<BaiHoc> theoKyNangSync(String ky);   // luồng nền: đúng thứ tự trong danh sách bài
+    @Query("SELECT * FROM bai_hoc ORDER BY kyNang, capDo, thuTu, id")
+    List<BaiHoc> tatCaSync();            // luồng nền: kho nội dung cho mini game
     @Query("SELECT COUNT(*) FROM bai_hoc WHERE kyNang = :ky")
     int demTheoKyNang(String ky);
 }

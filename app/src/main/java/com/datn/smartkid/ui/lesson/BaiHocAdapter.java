@@ -14,6 +14,7 @@ import com.datn.smartkid.data.local.entity.BaiHoc;
 import com.datn.smartkid.data.local.model.BaiHocItem;
 import com.datn.smartkid.R;
 import com.datn.smartkid.databinding.ItemBaiHocBinding;
+import com.datn.smartkid.util.CapDo;
 import com.datn.smartkid.util.Constants;
 
 public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
@@ -28,6 +29,7 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
         }
         @Override public boolean areContentsTheSame(@NonNull BaiHocItem a, @NonNull BaiHocItem b) {
             return a.bai.tieuDe.equals(b.bai.tieuDe) && a.bai.capDo == b.bai.capDo
+                    && a.bai.loaiBai.equals(b.bai.loaiBai)
                     && a.saoTotNhat == b.saoTotNhat && a.canOn == b.canOn
                     && a.khoa == b.khoa && a.soLanLam == b.soLanLam;
         }
@@ -46,7 +48,7 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
         h.b.imgIcon.setImageResource(it.khoa ? R.drawable.ic_lock : icon(it.bai.loaiBai));
         h.b.imgIcon.setBackgroundResource(Constants.huyHieuRes(it.bai.kyNang));
         h.b.tvTieuDe.setText(it.bai.tieuDe);
-        h.b.tvCap.setText("Cấp " + it.bai.capDo);
+        h.b.tvCap.setText(CapDo.dangBai(it.bai));     // Học mới / Luyện tập / Thử thách
         h.b.tvOn.setVisibility(it.canOn == 1 && !it.khoa ? View.VISIBLE : View.GONE);
         ImageView[] sao = {h.b.imgStar1, h.b.imgStar2, h.b.imgStar3};
         for (int i = 0; i < 3; i++) {
@@ -59,7 +61,7 @@ public class BaiHocAdapter extends ListAdapter<BaiHocItem, BaiHocAdapter.VH> {
 
     private static int icon(String loai) {
         switch (loai) {
-            case "TO_CHU": case "TO_MAU": return R.drawable.ic_pencil;
+            case "TO_CHU": case "TO_NET": case "TO_MAU": return R.drawable.ic_pencil;
             case "KEO_THA": case "PHAN_LOAI": case "TANGRAM": return R.drawable.ic_puzzle;
             default: return R.drawable.ic_tap;
         }

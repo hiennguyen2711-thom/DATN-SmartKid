@@ -84,6 +84,8 @@
             android:id="@+id/rvHoSo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="-6dp"
+            android:layout_marginEnd="-6dp"
             android:clipToPadding="false"
             android:paddingTop="6dp"
             android:paddingBottom="6dp" />
@@ -138,15 +140,29 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:text="Bé mấy tuổi?" />
+
+            <!-- 4 viên 3/4/5/6 tuổi được tạo trong ProfileFragment; tuổi quyết định cấp độ khởi điểm -->
+            <LinearLayout
+                android:id="@+id/llTuoi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                style="@style/SK.Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="Chọn bạn đồng hành" />
 
             <GridLayout
                 android:id="@+id/gridAvatar"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"
-                android:columnCount="3" />
+                android:columnCount="5" />
         </LinearLayout>
 
         <TextView

@@ -60,17 +60,17 @@ public class AlphabetFragment extends Fragment {
     private TextView taoO(Chu c) {
         TextView o = new TextView(requireContext());
         o.setText(ChuMau.capDoi(requireContext(), c.hoa, c.thuong));   // hoa in đậm + thường viết tay
-        o.setTextSize(32);
+        o.setTextSize(26);
         o.setTextColor(0xFF33285A);
         o.setGravity(Gravity.CENTER);
-        o.setPadding(0, 0, 0, dp(4));                                    // chừa phần bóng ở đáy
+        o.setPadding(0, dp(2), 0, dp(4));                                // chừa bóng đáy; font viết tay cao ~2,5 lần cỡ chữ nên ô phải đủ cao
         o.setBackgroundResource(R.drawable.bg_the);
         o.setClickable(true);
         GridLayout.LayoutParams p = new GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f));
         p.width = 0;
-        p.height = dp(68);
+        p.height = dp(84);
         p.setMargins(dp(5), dp(5), dp(5), dp(5));
         o.setLayoutParams(p);
         o.setOnClickListener(v -> chon(o, c, true));

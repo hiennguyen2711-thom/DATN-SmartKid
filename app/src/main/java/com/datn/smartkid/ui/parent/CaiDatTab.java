@@ -22,7 +22,9 @@ import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.data.local.entity.HoSoBe;
 import com.datn.smartkid.data.local.entity.LichSuHoiThoai;
 import com.datn.smartkid.data.sync.SyncManager;
+import com.datn.smartkid.data.repository.KetQuaRepository;
 import com.datn.smartkid.util.AppSettings;
+import com.datn.smartkid.util.CapDo;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.PinManager;
 import com.datn.smartkid.util.SessionManager;
@@ -112,10 +114,71 @@ public class CaiDatTab extends ScrollView {
         n.setOnClickListener(v -> viec.run());
     }
 
+    /**
+     * Cấp độ mở sẵn của từng kỹ năng (mặc định theo tuổi; bé học xong cấp trước thì cấp sau tự mở);
+     * phụ huynh chạm để mở tay: Dễ -> Vừa -> Khó -> Dễ.
+     */
+    private void capDoBe() {
+        LinearLayout p = Ui.panel(ctx);
+        cot.addView(p, rong());
+        AppDatabase.IO.execute(() -> {
+            final HoSoBe be = AppDatabase.getInstance(ctx).hoSoBeDao().theoIdSync(beId);
+            if (be == null) return;
+            post(() -> {
+                for (String ky : CapDo.KY_NANG) {
+                    TextView n = Ui.nut(ctx, "", Ui.TRANG, 16);
+                    nhanCap(n, ky, be.capHienTai(ky));
+                    LinearLayout.LayoutParams lp = rong();
+                    lp.bottomMargin = dp(8);
+                    p.addView(n, lp);
+                    n.setOnClickListener(v -> {
+                        int moi = be.capHienTai(ky) % CapDo.KHO + 1;
+                        be.datCap(ky, moi);
+                        be.capNhat = System.currentTimeMillis();
+                        nhanCap(n, ky, moi);
+                        ctx.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE).edit()
+                                .putLong(KetQuaRepository.CAP_DOI + beId + "_" + ky, be.capNhat).apply();
+                        AppDatabase.IO.execute(() -> {
+                            AppDatabase.getInstance(ctx).hoSoBeDao().update(be);
+                            SyncManager.lenLich(ctx);
+                        });
+                    });
+                }
+            });
+        });
+    }
+
+    /** Giải thích 3 giai đoạn học để phụ huynh biết cấp nào dành cho độ tuổi nào. */
+    private void loTrinhTheoTuoi() {
+        LinearLayout p = Ui.panel(ctx);
+        cot.addView(p, rong());
+        for (int cap = CapDo.DE; cap <= CapDo.KHO; cap++) {
+            TextView ten = Ui.chu(ctx, CapDo.tuoiCuaCap(cap) + " · " + CapDo.loTrinh(cap), 16, true);
+            p.addView(ten, rong());
+            TextView mo = Ui.chu(ctx, CapDo.moTaLoTrinh(cap), 14.5f, false);
+            mo.setTextColor(Ui.INK_SOFT);
+            LinearLayout.LayoutParams lp = rong();
+            lp.topMargin = dp(2);
+            lp.bottomMargin = cap == CapDo.KHO ? 0 : dp(12);
+            p.addView(mo, lp);
+        }
+    }
+
+    private void nhanCap(TextView n, String ky, int cap) {
+        n.setText(Constants.tenKyNang(ky) + ": Cấp " + cap + " – " + CapDo.ten(cap)
+                + " (" + CapDo.tuoiCuaCap(cap) + ")");
+    }
+
     private void build() {
         cot.removeAllViews();
         tieuDe("Giới hạn thời gian mỗi ngày");
         luoiGioiHan();
+
+        tieuDe("Lộ trình theo độ tuổi");
+        loTrinhTheoTuoi();
+
+        tieuDe("Cấp độ học của bé");
+        capDoBe();
 
         tieuDe("Giọng đọc");
         giongDoc();

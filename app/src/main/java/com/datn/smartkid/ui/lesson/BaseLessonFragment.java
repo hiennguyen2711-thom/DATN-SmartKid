@@ -51,6 +51,7 @@ public abstract class BaseLessonFragment extends Fragment {
         b.putInt("diem", kq.diem);
         b.putInt("baiHocId", baiHocId);
         b.putString("loaiBai", requireArguments().getString("loaiBai", ""));
+        b.putInt("soLanLam", requireArguments().getInt("soLanLam", 0) + 1);     // lần làm kế tiếp (cho scaffolding)
         // xóa màn bài học khỏi back stack: bấm Back ở Kết quả sẽ về danh sách
         NavOptions opts = new NavOptions.Builder()
                 .setPopUpTo(nav.getCurrentDestination().getId(), true).build();

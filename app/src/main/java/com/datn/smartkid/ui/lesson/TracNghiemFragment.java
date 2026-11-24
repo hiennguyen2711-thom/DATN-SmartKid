@@ -37,6 +37,7 @@ public class TracNghiemFragment extends BaseLessonFragment {
     private FragmentTracNghiemBinding binding;
     private boolean daNap = false;
     private int daDem = 0;
+    private TextView nutChoXacNhan;                  // nút chữ đã nghe, đang chờ bé chạm lần nữa để chọn
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -54,26 +55,61 @@ public class TracNghiemFragment extends BaseLessonFragment {
         });
     }
 
+    /**
+     * Đáp án là CHỮ (từ/câu như "Rửa tay", "Bên trái", "Đỏ"...) thì bé chưa biết đọc không tự chọn được.
+     * Chữ cái (Aa), số, emoji thì bé nhìn là nhận ra nên không tính.
+     */
+    private static final java.util.regex.Pattern HAI_CHU_LIEN = java.util.regex.Pattern.compile("\\p{L}{2,}");
+
+    private static boolean laDapAnChu(CharSequence nhan) {
+        return nhan != null && HAI_CHU_LIEN.matcher(nhan).find();
+    }
+
     private void hienBai(BaiHoc bai) {
         binding.tvCauHoi.setText(bai.cauHoi);
-        binding.btnLoa.setOnClickListener(v -> tts.speak(bai.docLen()));
-        tts.speak(bai.docLen());
-
-        hienHinh(bai);
-        if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
-        capNhatTheHinh();
 
         List<String> ds = new ArrayList<>(Arrays.asList(bai.luaChon.split(",")));
-        Collections.shuffle(ds);
-        for (int i = 0; i < ds.size(); i++) {
-            String lc = ds.get(i);
+        if (bai.ma == null || !bai.ma.startsWith("SO_SS_")) Collections.shuffle(ds);   // "Bên trái/Bên phải" giữ đúng vị trí
+
+        // Nhãn từng đáp án; đáp án nào là chữ thì bé phải NGHE được trước khi chọn.
+        List<CharSequence> nhanDs = new ArrayList<>();
+        List<String> chuDoc = new ArrayList<>();                     // các đáp án chữ theo thứ tự trên màn hình
+        for (String lc : ds) {
             ContentStore.Chu chu = ContentStore.get(requireContext()).chuTheoHoa(lc);
             // Chữ cái: hiện hoa in đậm + thường viết tay (Aa, Ăă...); còn lại: màu, hình, số, emoji
             CharSequence nhan = chu != null
                     ? ChuMau.capDoi(requireContext(), chu.hoa, chu.thuong)
                     : LessonVisuals.nhan(requireContext(), lc);
+            nhanDs.add(nhan);
+            if (chu == null && laDapAnChu(nhan)) chuDoc.add(nhan.toString());
+        }
+        final boolean coDapAnChu = !chuDoc.isEmpty();
+        // Loa đọc câu hỏi rồi đọc luôn các đáp án chữ: "Rửa tay. Đi ngủ. Chạy nhảy."
+        final String docDayDu = coDapAnChu
+                ? bai.docLen() + " ... " + android.text.TextUtils.join(". ", chuDoc)
+                : bai.docLen();
+        binding.btnLoa.setOnClickListener(v -> tts.speak(docDayDu));
+
+        // Scaffolding (hỗ trợ giảm dần) cho bài "Chữ và hình":
+        //   lần 1: hình gợi ý + đọc to; lần 2: chỉ còn âm thanh gợi ý; lần 3+: bé tự làm (chạm loa nếu cần nghe).
+        int lan = requireArguments().getInt("soLanLam", 0);
+        boolean baiGoiYHinh = bai.ma != null && bai.ma.startsWith("CHU_HINH_");
+        if (!baiGoiYHinh || lan <= 1) {
+            // Lần đầu gặp bài có đáp án chữ: tự đọc cả đáp án; các lần sau chỉ đọc câu hỏi, bé chạm loa nếu cần.
+            tts.speak(coDapAnChu && lan == 0 ? docDayDu : bai.docLen());
+        }
+
+        hienHinh(bai);
+        if (baiGoiYHinh && lan >= 1) binding.tvHinh.setVisibility(View.GONE);
+        if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
+        capNhatTheHinh();
+
+        for (int i = 0; i < ds.size(); i++) {
+            String lc = ds.get(i);
+            CharSequence nhan = nhanDs.get(i);
+            final boolean nutChu = laDapAnChu(nhan) && ContentStore.get(requireContext()).chuTheoHoa(lc) == null;
             TextView btn = new TextView(requireContext());
-            btn.setText(nhan);
+            btn.setText(nutChu ? "🔊 " + nhan : nhan);               // biểu tượng loa: chạm để nghe
             btn.setTypeface(Fonts.bold(requireContext()));
             btn.setTextSize(nhan.length() > 3 ? 26 : 46);
             btn.setTextColor(0xFF33285A);
@@ -88,7 +124,27 @@ public class TracNghiemFragment extends BaseLessonFragment {
             p.height = dp(112);
             p.setMargins(dp(8), dp(6), dp(8), dp(6));
             btn.setLayoutParams(p);
-            btn.setOnClickListener(v -> chon(btn, lc, bai));
+            if (nutChu) {
+                // Bé chưa đọc được chữ: chạm lần 1 = NGHE đáp án, chạm lần 2 (cùng nút) = CHỌN.
+                btn.setOnClickListener(v -> {
+                    if (nutChoXacNhan == btn) {                      // đã nghe rồi, giờ chọn
+                        nutChoXacNhan = null;
+                        chon(btn, lc, bai);
+                        return;
+                    }
+                    if (nutChoXacNhan != null) {                     // bỏ dấu "đang chờ" của nút trước
+                        nutChoXacNhan.setScaleX(1f);
+                        nutChoXacNhan.setScaleY(1f);
+                        nutChoXacNhan.setAlpha(1f);
+                    }
+                    nutChoXacNhan = btn;
+                    btn.setScaleX(1.06f);                            // nút vừa nghe phóng to nhẹ
+                    btn.setScaleY(1.06f);
+                    tts.speak(nhan.toString());
+                });
+            } else {
+                btn.setOnClickListener(v -> chon(btn, lc, bai));
+            }
             binding.gridDapAn.addView(btn);
         }
     }
@@ -110,7 +166,7 @@ public class TracNghiemFragment extends BaseLessonFragment {
         } else {
             String h = LessonVisuals.hinh(bai);
             binding.tvHinh.setText(h);
-            binding.tvHinh.setTextSize(h.length() > 14 ? 34 : 72);
+            binding.tvHinh.setTextSize(h.length() > 14 ? 34 : (h.length() > 8 ? 48 : 72));
             binding.tvHinh.setVisibility(h.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }
@@ -149,6 +205,8 @@ public class TracNghiemFragment extends BaseLessonFragment {
     }
 
     private void chon(TextView btn, String lc, BaiHoc bai) {
+        btn.setScaleX(1f);
+        btn.setScaleY(1f);
         if (lc.equals(bai.dapAn)) {
             btn.setBackgroundResource(R.drawable.bg_chunk_green);
             btn.setTextColor(Color.WHITE);

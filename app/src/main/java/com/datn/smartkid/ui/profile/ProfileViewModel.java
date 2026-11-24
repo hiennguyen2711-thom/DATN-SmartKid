@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import java.util.List;
 import com.datn.smartkid.data.local.entity.HoSoBe;
+import com.datn.smartkid.util.CapDo;
 import com.datn.smartkid.data.repository.HoSoBeRepository;
 public class ProfileViewModel extends AndroidViewModel {
     private final HoSoBeRepository repo;
@@ -23,10 +24,12 @@ public class ProfileViewModel extends AndroidViewModel {
     public LiveData<List<HoSoBe>> getDanhSach() { return danhSach; }
     public LiveData<Long> getHoSoMoiId() { return hoSoMoiId; }
 
-    public void taoHoSo(String ten, int avatar) {
+    public void taoHoSo(String ten, int avatar, int tuoi) {
         HoSoBe be = new HoSoBe();
         be.ten = ten;
         be.avatar = avatar;
+        be.ngaySinh = CapDo.ngaySinhTuTuoi(tuoi);
+        be.datCapTheoTuoi();                      // cấp khởi điểm theo tuổi cho mọi kỹ năng
         repo.insert(be, id -> {
             hoSoMoiId.postValue(id);   // postValue: gọi được từ luồng nền
             SyncManager.lenLich(getApplication());

@@ -16,7 +16,7 @@ public class BaiHoc {
     @NonNull public String ma = "";
     public String kyNang;     // CHU / SO / MAU / HINH
     public String chuDe;      // nhóm bài, dùng để lọc trong danh sách
-    public String loaiBai;    // TRAC_NGHIEM, TO_CHU, KEO_THA, PHAN_LOAI, MAU_CHON, TO_MAU, TANGRAM, DEM, CONG, TRU
+    public String loaiBai;    // TRAC_NGHIEM, TO_CHU, TO_NET, KEO_THA, PHAN_LOAI, MAU_CHON, TO_MAU, TANGRAM, DEM, CONG, TRU
     public String tieuDe;
     public String cauHoi;     // chữ hiển thị trên màn hình
     public String doc;        // câu để TTS đọc (rỗng = đọc cauHoi)
