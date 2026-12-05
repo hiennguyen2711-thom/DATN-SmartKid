@@ -24,12 +24,18 @@
         android:scaleType="fitXY"
         android:src="@drawable/deco_hills" />
 
+    <!-- Khung nội dung: HomeFragment giới hạn bề rộng tối đa và căn giữa (máy tính bảng) -->
     <LinearLayout
+        android:id="@+id/khungHome"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
         android:clipChildren="false"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
         <!-- Thanh trên: bạn nhỏ, sao, đổi bé, khóa phụ huynh -->
         <LinearLayout
@@ -40,8 +46,8 @@
 
             <ImageView
                 android:id="@+id/imgAvatar"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:contentDescription="@null" />
 
             <LinearLayout
@@ -57,7 +63,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:textSize="26sp" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -70,8 +77,8 @@
                     android:paddingBottom="4dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_star_pill" />
 
@@ -81,7 +88,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="0" />
+                        android:text="0"
+                        android:textSize="20sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -99,25 +107,25 @@
                 android:src="@drawable/ic_lock" />
         </LinearLayout>
 
-        <!-- Bút chì hỏi bé -->
+        <!-- Bút chì hỏi bé: gọn một dòng, chữ to -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="bottom"
             android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/imgMascot"
-                android:layout_width="56dp"
-                android:layout_height="84dp"
+                android:layout_width="48dp"
+                android:layout_height="72dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/mascot" />
 
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
+                android:layout_marginBottom="12dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -126,12 +134,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:background="@drawable/bg_card"
-                    android:paddingStart="18dp"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:paddingStart="16dp"
                     android:paddingTop="10dp"
-                    android:paddingEnd="18dp"
-                    android:paddingBottom="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="15dp"
                     android:text="Hôm nay bé muốn học gì?"
-                    android:textSize="21sp" />
+                    android:textSize="22sp" />
 
                 <ImageView
                     android:layout_width="18dp"
@@ -143,23 +153,30 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Bốn mảng học chính (lưới 2x2): Chữ và viết, Số đếm, Hình và quy luật, Màu sắc -->
-        <TextView
-            style="@style/SK.Home.Section"
-            android:text="Bé học gì nào?" />
-        <LinearLayout
+        <!-- Vùng thẻ: lấp đầy phần còn lại, máy thấp thì cuộn (minHeight đảm bảo thẻ không bị ép bé) -->
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="2"
+            android:layout_weight="1"
             android:clipChildren="false"
-            android:orientation="vertical">
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="match_parent"
                 android:clipChildren="false"
-                android:orientation="horizontal">
+                android:minHeight="500dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
 
                 <com.datn.smartkid.ui.widget.TileLayout
                     android:id="@+id/cardChu"
@@ -171,7 +188,7 @@
                         android:src="@drawable/art_chu" />
 
                     <TextView
-                        style="@style/SK.Tile.Label.Mid"
+                        style="@style/SK.Tile.Label"
                         android:text="Chữ và viết" />
                 </com.datn.smartkid.ui.widget.TileLayout>
 
@@ -185,17 +202,18 @@
                         android:src="@drawable/art_so" />
 
                     <TextView
-                        style="@style/SK.Tile.Label.Mid"
+                        style="@style/SK.Tile.Label"
                         android:text="Số đếm" />
                 </com.datn.smartkid.ui.widget.TileLayout>
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:clipChildren="false"
-                android:orientation="horizontal">
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
 
                 <com.datn.smartkid.ui.widget.TileLayout
                     android:id="@+id/cardHinh"
@@ -207,7 +225,7 @@
                         android:src="@drawable/art_hinh" />
 
                     <TextView
-                        style="@style/SK.Tile.Label.Mid"
+                        style="@style/SK.Tile.Label"
                         android:text="Hình và quy luật" />
                 </com.datn.smartkid.ui.widget.TileLayout>
 
@@ -221,37 +239,42 @@
                         android:src="@drawable/art_mau" />
 
                     <TextView
-                        style="@style/SK.Tile.Label.Mid"
+                        style="@style/SK.Tile.Label"
                         android:text="Màu sắc" />
                 </com.datn.smartkid.ui.widget.TileLayout>
-            </LinearLayout>
-        </LinearLayout>
 
-        <!-- Kỹ năng sống & tâm lý: mảng riêng, nằm một mình ở dưới cùng -->
-        <TextView
-            style="@style/SK.Home.Section"
-            android:text="Kỹ năng sống &amp; tâm lý" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipChildren="false"
-            android:orientation="horizontal">
+                </LinearLayout>
 
-            <com.datn.smartkid.ui.widget.TileLayout
-                android:id="@+id/cardSong"
-                style="@style/SK.Tile"
-                android:background="@drawable/bg_chunk_pink">
-
-                <ImageView
-                    style="@style/SK.Tile.Art"
-                    android:src="@drawable/art_song" />
-
+                <!-- Kỹ năng sống & tâm lý: mảng riêng, thẻ ngang một mình -->
                 <TextView
-                    style="@style/SK.Tile.Label.Mid"
-                    android:text="Kỹ năng sống" />
-            </com.datn.smartkid.ui.widget.TileLayout>
-        </LinearLayout>
+                    style="@style/SK.Home.Section"
+                    android:text="Kỹ năng sống &amp; tâm lý" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.62"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
+
+                <com.datn.smartkid.ui.widget.TileLayout
+                    android:id="@+id/cardSong"
+                    style="@style/SK.Tile.Wide"
+                    android:background="@drawable/bg_chunk_pink">
+
+                    <ImageView
+                        style="@style/SK.Tile.Art.Wide"
+                        android:src="@drawable/art_song" />
+
+                    <TextView
+                        style="@style/SK.Tile.Label.Wide"
+                        android:text="Kỹ năng sống" />
+                </com.datn.smartkid.ui.widget.TileLayout>
+
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
         <!-- Hàng nút: trò chơi và huy hiệu -->
         <LinearLayout
             android:layout_width="match_parent"

@@ -56,8 +56,8 @@ public class TroLyFragment extends GameBaseFragment {
         tvTraLoi = new TextView(requireContext(), null, 0, R.style.SK_Text_Title);
         tvTraLoi.setTextSize(22);
         tvTraLoi.setGravity(Gravity.CENTER);
-        tvTraLoi.setBackgroundResource(R.drawable.bg_card_round);
-        tvTraLoi.setPadding(dp(16), dp(20), dp(16), dp(26));
+        tvTraLoi.setBackgroundResource(R.drawable.bg_card);   // bo 24dp: câu trả lời dài không bị góc tròn cắt
+        tvTraLoi.setPadding(dp(20), dp(20), dp(20), dp(20 + 5));
         cuon.addView(tvTraLoi);
         cot.addView(cuon, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));

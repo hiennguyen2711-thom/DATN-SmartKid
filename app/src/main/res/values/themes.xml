@@ -101,6 +101,7 @@
     </style>
 
     <!-- ===== Thẻ kỹ năng ở màn hình chính ===== -->
+    <!-- Thẻ kỹ năng: hình to ở trên, tên to ở dưới -->
     <style name="SK.Tile" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
@@ -108,6 +109,8 @@
         <item name="android:layout_margin">8dp</item>
         <item name="android:orientation">vertical</item>
         <item name="android:gravity">center</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="android:paddingTop">10dp</item>
         <item name="android:paddingBottom">16dp</item>
         <item name="android:clickable">true</item>
@@ -117,23 +120,41 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">0dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:padding">10dp</item>
+        <item name="android:padding">2dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
+    <!-- Tên thẻ: chữ lớn, tự co nhẹ nếu dài, tối đa 2 dòng -->
     <style name="SK.Tile.Label" parent="SK.Text.Sticker">
-        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
         <item name="android:textSize">24sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">17sp</item>
+        <item name="autoSizeMaxTextSize">26sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
     </style>
-    <!-- Nhãn thẻ vừa và nhỏ: hàng có 2 hoặc 3 thẻ trên màn chính -->
-    <style name="SK.Tile.Label.Mid">
-        <item name="android:textSize">21sp</item>
-        <item name="android:gravity">center</item>
+    <style name="SK.Tile.Label.Mid" />
+    <style name="SK.Tile.Label.Small" />
+
+    <!-- Thẻ ngang (Kỹ năng sống): hình bên trái, tên bên phải -->
+    <style name="SK.Tile.Wide">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">14dp</item>
     </style>
-    <style name="SK.Tile.Label.Small">
-        <item name="android:textSize">16sp</item>
-        <item name="android:gravity">center</item>
+    <style name="SK.Tile.Art.Wide">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="SK.Tile.Label.Wide">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1.6</item>
+        <item name="autoSizeMaxTextSize">30sp</item>
     </style>
     <!-- Tiêu đề từng mảng nội dung trên màn chính -->
     <style name="SK.Home.Section" parent="SK.Text.Label">

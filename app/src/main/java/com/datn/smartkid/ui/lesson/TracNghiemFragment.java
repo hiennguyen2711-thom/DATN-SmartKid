@@ -8,11 +8,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.util.TypedValue;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.widget.TextViewCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.data.content.ContentStore;
@@ -23,6 +25,7 @@ import com.datn.smartkid.util.LessonVisuals;
 import com.datn.smartkid.R;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.Fonts;
+import com.datn.smartkid.util.ManHinh;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +40,7 @@ public class TracNghiemFragment extends BaseLessonFragment {
     private FragmentTracNghiemBinding binding;
     private boolean daNap = false;
     private int daDem = 0;
+    private final List<TextView> nutDs = new ArrayList<>();
     private TextView nutChoXacNhan;                  // nút chữ đã nghe, đang chờ bé chạm lần nữa để chọn
 
     @Nullable @Override
@@ -48,11 +52,30 @@ public class TracNghiemFragment extends BaseLessonFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        canKhung();
         binding.btnThoat.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).popBackStack());
         vm.baiHoc(baiHocId).observe(getViewLifecycleOwner(), bai -> {
             if (bai != null && !daNap) { daNap = true; hienBai(bai); }
         });
+    }
+
+    private boolean manNho() { return ManHinh.manNho(requireContext()); }
+
+    /** Giới hạn bề rộng nội dung và căn giữa: máy tính bảng không bị kéo giãn, điện thoại vẫn đầy màn. */
+    private void canKhung() {
+        ViewGroup.LayoutParams lp = binding.khungNoiDung.getLayoutParams();
+        int toiDa = dp(ManHinh.RONG_TOI_DA_DP);
+        lp.width = Math.min(ManHinh.rongPx(requireContext()), toiDa);
+        ((android.widget.FrameLayout.LayoutParams) lp).gravity = Gravity.CENTER_HORIZONTAL;
+        binding.khungNoiDung.setLayoutParams(lp);
+        // Màn thấp: thu nhỏ hình minh họa để đáp án không bị đẩy ra khỏi tầm nhìn
+        if (ManHinh.manNho(requireContext())) {
+            ViewGroup.LayoutParams sp = binding.shapeHinh.getLayoutParams();
+            sp.width = dp(110);
+            sp.height = dp(110);
+            binding.shapeHinh.setLayoutParams(sp);
+        }
     }
 
     /**
@@ -104,26 +127,66 @@ public class TracNghiemFragment extends BaseLessonFragment {
         if ("DEM".equals(bai.loaiBai)) hienVatDem(bai);
         capNhatTheHinh();
 
+        // Bố cục ô đáp án: đáp án là từ/câu dài -> 1 cột (chữ đủ rộng, dễ đọc); còn lại (emoji, chữ cái, số, từ ngắn) -> 2 cột.
+        boolean daiMot = false;
+        for (CharSequence n : nhanDs) if (n.length() > 8) daiMot = true;
+        final int cot = daiMot ? 1 : 2;
+        final int hang = (ds.size() + cot - 1) / cot;
+        final int le = dp(8);
+        final int caoToiThieu = dp(daiMot ? 76 : 100);
+        final int caoToiDa = dp(daiMot ? 112 : 180);
+        binding.gridDapAn.setMinimumHeight(hang * (caoToiThieu + dp(12)));
+        capChieuCao(hang * (caoToiDa + dp(12)));
+        nutDs.clear();
+
+        LinearLayout dongHienTai = null;
         for (int i = 0; i < ds.size(); i++) {
             String lc = ds.get(i);
             CharSequence nhan = nhanDs.get(i);
             final boolean nutChu = laDapAnChu(nhan) && ContentStore.get(requireContext()).chuTheoHoa(lc) == null;
             TextView btn = new TextView(requireContext());
-            btn.setText(nutChu ? "🔊 " + nhan : nhan);               // biểu tượng loa: chạm để nghe
+            btn.setText(nhan);
             btn.setTypeface(Fonts.bold(requireContext()));
-            btn.setTextSize(nhan.length() > 3 ? 26 : 46);
+            final boolean ngan = nhan.length() <= 3;      // chữ cái / số / emoji: to hết cỡ; từ dài: tự co để vừa khung
+            btn.setMaxLines(ngan ? 1 : 2);
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    btn, 16, ngan ? 80 : (daiMot ? 28 : 34), 1, TypedValue.COMPLEX_UNIT_SP);
             btn.setTextColor(0xFF33285A);
             btn.setGravity(Gravity.CENTER);
-            btn.setPadding(dp(6), 0, dp(6), dp(6));      // chừa phần bóng ở đáy nút
+            btn.setPadding(dp(16), dp(4), dp(16), dp(12));   // đệm rộng để chữ không dính viền; đáy chừa phần bóng
+            if (nutChu) {                                     // biểu tượng loa (hình riêng): chạm để nghe
+                android.graphics.drawable.Drawable loa = androidx.appcompat.content.res.AppCompatResources
+                        .getDrawable(requireContext(), R.drawable.ic_speaker);
+                if (loa != null) {
+                    loa.setBounds(0, 0, dp(30), dp(30));
+                    btn.setCompoundDrawablesRelative(loa, null, null, null);
+                    btn.setCompoundDrawablePadding(dp(10));
+                }
+            }
             btn.setBackgroundResource(NEN_NUT[i % NEN_NUT.length]);
             btn.setClickable(true);
-            GridLayout.LayoutParams p = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            p.width = 0;
-            p.height = dp(112);
-            p.setMargins(dp(8), dp(6), dp(8), dp(6));
-            btn.setLayoutParams(p);
+
+            if (i % cot == 0) {                               // mở hàng mới, các hàng chia đều chiều cao
+                dongHienTai = new LinearLayout(requireContext());
+                dongHienTai.setOrientation(LinearLayout.HORIZONTAL);
+                dongHienTai.setGravity(Gravity.CENTER);
+                binding.gridDapAn.addView(dongHienTai, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            }
+            boolean oLe = cot == 2 && i == ds.size() - 1 && ds.size() % 2 == 1;   // ô lẻ cuối nằm giữa hàng
+            if (oLe) dongHienTai.addView(new android.widget.Space(requireContext()),
+                    new LinearLayout.LayoutParams(0, 1, 0.5f));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            p.setMargins(le, dp(6), le, dp(6));
+            dongHienTai.addView(btn, p);
+            if (oLe) dongHienTai.addView(new android.widget.Space(requireContext()),
+                    new LinearLayout.LayoutParams(0, 1, 0.5f));
+            nutDs.add(btn);
+
+            // hiện lần lượt từng ô cho sinh động
+            btn.setScaleX(0.6f); btn.setScaleY(0.6f); btn.setAlpha(0f);
+            btn.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(70L * i).setDuration(260)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
             if (nutChu) {
                 // Bé chưa đọc được chữ: chạm lần 1 = NGHE đáp án, chạm lần 2 (cùng nút) = CHỌN.
                 btn.setOnClickListener(v -> {
@@ -145,8 +208,25 @@ public class TracNghiemFragment extends BaseLessonFragment {
             } else {
                 btn.setOnClickListener(v -> chon(btn, lc, bai));
             }
-            binding.gridDapAn.addView(btn);
         }
+    }
+
+    /**
+     * Khung đáp án mặc định chiếm hết chỗ trống; trên màn rất cao (máy tính bảng) thì giới hạn lại
+     * để ô không phình quá to, phần dư chia hai bên cho cân đối.
+     */
+    private void capChieuCao(int toiDaPx) {
+        final View khung = binding.gridDapAn;
+        khung.post(() -> {
+            if (binding == null) return;
+            int h = khung.getHeight();
+            if (h <= toiDaPx) return;
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) khung.getLayoutParams();
+            lp.weight = 0;
+            lp.height = toiDaPx;
+            lp.topMargin += (h - toiDaPx) / 3;
+            khung.setLayoutParams(lp);
+        });
     }
 
     /** Hình lớn trên câu hỏi: hình vẽ ("shape:MA:#HEX") hoặc dòng emoji. */
@@ -166,7 +246,8 @@ public class TracNghiemFragment extends BaseLessonFragment {
         } else {
             String h = LessonVisuals.hinh(bai);
             binding.tvHinh.setText(h);
-            binding.tvHinh.setTextSize(h.length() > 14 ? 34 : (h.length() > 8 ? 48 : 72));
+            float he = manNho() ? 0.78f : 1f;                    // máy thấp: hình nhỏ bớt để còn chỗ cho đáp án
+            binding.tvHinh.setTextSize((h.length() > 14 ? 34 : (h.length() > 8 ? 48 : 72)) * he);
             binding.tvHinh.setVisibility(h.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }
@@ -211,8 +292,7 @@ public class TracNghiemFragment extends BaseLessonFragment {
             btn.setBackgroundResource(R.drawable.bg_chunk_green);
             btn.setTextColor(Color.WHITE);
             Anim.pop(btn);
-            for (int i = 0; i < binding.gridDapAn.getChildCount(); i++) {
-                View c = binding.gridDapAn.getChildAt(i);
+            for (TextView c : nutDs) {
                 if (c != btn) { c.setEnabled(false); c.setAlpha(0.5f); }
             }
             tts.speak("Giỏi quá!");
