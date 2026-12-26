@@ -29,6 +29,12 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        // Máy tính bảng: giới hạn bề rộng nội dung và căn giữa để thẻ không bị kéo giãn
+        ViewGroup.LayoutParams lpKhung = binding.khungHome.getLayoutParams();
+        lpKhung.width = Math.min(com.datn.smartkid.util.ManHinh.rongPx(requireContext()),
+                com.datn.smartkid.util.ManHinh.dp(requireContext(), com.datn.smartkid.util.ManHinh.RONG_TOI_DA_DP));
+        binding.khungHome.setLayoutParams(lpKhung);
+
         HomeViewModel vm = new ViewModelProvider(this).get(HomeViewModel.class);
 
         vm.be.observe(getViewLifecycleOwner(), be -> {

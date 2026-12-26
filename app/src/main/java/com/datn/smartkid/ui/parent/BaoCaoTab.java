@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -34,8 +35,13 @@ public class BaoCaoTab extends ScrollView {
 
         LinearLayout cot = new LinearLayout(c);
         cot.setOrientation(LinearLayout.VERTICAL);
-        cot.setPadding(dp(10), dp(10), dp(10), dp(10));
-        addView(cot);
+        cot.setPadding(dp(10), dp(10), dp(10), dp(14));
+        // giới hạn bề rộng và căn giữa: máy tính bảng không bị kéo giãn
+        FrameLayout.LayoutParams lpCot = new FrameLayout.LayoutParams(
+                Math.min(c.getResources().getDisplayMetrics().widthPixels, dp(560)),
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL);
+        addView(cot, lpCot);
+        setClipToPadding(false);
 
         nutTao = new TextView(c, null, 0, R.style.SK_Btn_Green);
         nutTao.setText("Tạo báo cáo mới");
@@ -111,12 +117,15 @@ public class BaoCaoTab extends ScrollView {
     private View muc(String tieuDe, String noiDung) {
         LinearLayout o = new LinearLayout(getContext());
         o.setOrientation(LinearLayout.VERTICAL);
-        o.setBackgroundResource(R.drawable.bg_card_round);
-        o.setPadding(dp(14), dp(10), dp(14), dp(16));
+        o.setBackgroundResource(R.drawable.bg_card);          // bo 24dp: chữ nhiều dòng không bị góc tròn cắt
+        o.setPadding(dp(18), dp(14), dp(18), dp(14 + 5));     // +5dp bóng đáy của bg_card
         TextView a = new TextView(getContext(), null, 0, R.style.SK_Text_Label);
         a.setText(tieuDe);
         TextView b = new TextView(getContext(), null, 0, R.style.SK_Text_Body);
         b.setTextSize(16);
+        b.setLineSpacing(dp(2), 1f);
+        b.setGravity(Gravity.START);
+        a.setPadding(0, 0, 0, dp(4));
         b.setText(TextUtils.isEmpty(noiDung) ? "—" : noiDung);
         o.addView(a);
         o.addView(b);
