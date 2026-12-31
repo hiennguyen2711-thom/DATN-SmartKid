@@ -171,7 +171,7 @@ public class CaiDatTab extends ScrollView {
 
     private void build() {
         cot.removeAllViews();
-        tieuDe("Giới hạn thời gian mỗi ngày");
+        tieuDe("Giới hạn mỗi ngày (riêng bé đang chọn)");
         luoiGioiHan();
 
         tieuDe("Lộ trình theo độ tuổi");
@@ -221,18 +221,31 @@ public class CaiDatTab extends ScrollView {
         LinearLayout[] dong = {new LinearLayout(ctx), new LinearLayout(ctx)};
         for (int i = 0; i < gt.length; i++) {
             int g = gt[i];
-            TextView c = Ui.chip(ctx, ten[i], st.gioiHanPhut() == g, 0);
+            TextView c = Ui.chip(ctx, ten[i], st.gioiHanPhut(beId) == g, 0);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, trongSo[i]);
             lp.setMargins(dp(3), 0, dp(3), 0);
             dong[i < 3 ? 0 : 1].addView(c, lp);
-            c.setOnClickListener(v -> { st.setGioiHanPhut(g); build(); });
+            c.setOnClickListener(v -> { luuGioiHan(g); build(); });
         }
         for (LinearLayout d : dong) {
             LinearLayout.LayoutParams lp = rong();
             lp.bottomMargin = dp(2);
             cot.addView(d, lp);
         }
+    }
+
+    /** Lưu giới hạn cho bé đang chọn, đánh dấu hồ sơ vừa sửa để đồng bộ sang máy khác. */
+    private void luuGioiHan(int phut) {
+        st.setGioiHanPhut(beId, phut);
+        AppDatabase db = AppDatabase.getInstance(ctx);
+        AppDatabase.IO.execute(() -> {
+            HoSoBe b = db.hoSoBeDao().theoIdSync(beId);
+            if (b == null) return;
+            b.capNhat = System.currentTimeMillis();
+            db.hoSoBeDao().update(b);
+            SyncManager.lenLich(ctx);
+        });
     }
 
     /** Giọng đọc: 3 mức tốc độ, nút đổi giọng (bấm là đổi và nghe luôn), nút nghe thử. */

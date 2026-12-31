@@ -61,6 +61,13 @@ public class MainActivity extends AppCompatActivity {
         Sfx.setBat(new AppSettings(this).amThanh());   // áp dụng công tắc âm thanh ngay khi mở app
         // Nạp / cập nhật toàn bộ bài học từ assets/noi_dung.json (chạy nền, chỉ làm khi cần)
         ContentImporter.napNeuCan(this);
+
+        // Kiểm tra giới hạn ngay khi chuyển màn (đổi bé, mở lại app), không đợi tới nhịp 30 giây
+        NavHostFragment nhf = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        if (nhf != null) {
+            nhf.getNavController().addOnDestinationChangedListener(
+                    (nc, dich, args) -> host.post(() -> kiemTraGioiHan(false)));
+        }
     }
     private static final int NHIP_GIAY = 30;
     private final Handler hd = new Handler(Looper.getMainLooper());

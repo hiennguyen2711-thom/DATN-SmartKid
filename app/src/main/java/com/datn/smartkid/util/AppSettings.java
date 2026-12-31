@@ -23,9 +23,13 @@ public class AppSettings {
         SyncManager.lenLich(app);
     }
 
-    // Giới hạn thời gian mỗi ngày (phút). 0 = không giới hạn
-    public int gioiHanPhut() { return sp.getInt("gioi_han_phut", 0); }
-    public void setGioiHanPhut(int p) { sua(sp.edit().putInt("gioi_han_phut", p)); }
+    // Giới hạn thời gian mỗi ngày (phút) của TỪNG bé. 0 = không giới hạn
+    public static final String K_GIOI_HAN_BE = "gioi_han_be_";
+    /** Bé chưa đặt riêng thì dùng mức chung đã lưu từ bản cũ. */
+    public int gioiHanPhut(int beId) {
+        return sp.getInt(K_GIOI_HAN_BE + beId, sp.getInt("gioi_han_phut", 0));
+    }
+    public void setGioiHanPhut(int beId, int p) { sp.edit().putInt(K_GIOI_HAN_BE + beId, p).apply(); }
 
     // Các công tắc tính năng
     public boolean aiBaoCao() { return sp.getBoolean("ai_bao_cao", true); }
@@ -50,7 +54,7 @@ public class AppSettings {
         sp.edit().putInt(khoaDung(beId), giayDaDung(beId) + giay).apply();
     }
     public boolean daHetGio(int beId) {
-        int p = gioiHanPhut();
+        int p = gioiHanPhut(beId);
         return p > 0 && giayDaDung(beId) >= p * 60;
     }
 }

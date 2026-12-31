@@ -1,5 +1,6 @@
 package com.datn.smartkid.ui.parent;
 
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
+import com.datn.smartkid.data.local.AppDatabase;
 import com.datn.smartkid.ui.game.GameBaseFragment;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.AppSettings;
@@ -59,7 +61,29 @@ public class HetGioFragment extends GameBaseFragment {
         lpNut.setMargins(dp(10), 0, dp(10), 0);
         cot.addView(nut, lpNut);
 
+        themNutDoiBe(cot, lpNut);
+
         tts.speak("Hết giờ chơi rồi, bé nghỉ ngơi nhé");
+    }
+
+    /** Có từ 2 bé trở lên thì cho đổi sang bé khác: giờ của mỗi bé được tính riêng. */
+    private void themNutDoiBe(LinearLayout cot, LinearLayout.LayoutParams mau) {
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        AppDatabase.IO.execute(() -> {
+            int soBe = db.hoSoBeDao().tatCaSync().size();
+            cot.post(() -> {
+                if (soBe < 2 || !isAdded()) return;
+                TextView doi = Ui.nut(requireContext(), "Đổi bé khác", Ui.XANH, 19);
+                doi.setOnClickListener(v -> {
+                    Bundle b = new Bundle();
+                    b.putBoolean(PinFragment.DOI_BE, true);
+                    NavHostFragment.findNavController(this).navigate(R.id.pinFragment, b);
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(mau);
+                lp.topMargin = dp(10);
+                cot.addView(doi, lp);
+            });
+        });
     }
 
     /** Quay lại từ khu vực phụ huynh: nếu giới hạn đã nới thì tự đóng màn này. */

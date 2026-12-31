@@ -20,6 +20,8 @@ import com.datn.smartkid.util.Ui;
 import java.util.Random;
 
 public class PinFragment extends GameBaseFragment {
+    /** Tham số điều hướng: true = nhập PIN để đổi bé (đúng thì sang màn chọn hồ sơ). */
+    public static final String DOI_BE = "doiBe";
     private static final String QUEN = "Quên", XOA = "⌫";   // mã nội bộ của hai phím đặc biệt
 
     private final StringBuilder nhap = new StringBuilder();
@@ -182,6 +184,11 @@ public class PinFragment extends GameBaseFragment {
     }
 
     private void vao() {
+        if (getArguments() != null && getArguments().getBoolean(DOI_BE)) {
+            NavHostFragment.findNavController(this).navigate(R.id.profileFragment, null,
+                    new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
+            return;
+        }
         NavHostFragment.findNavController(this).navigate(R.id.phuHuynhFragment, null,
                 new NavOptions.Builder().setPopUpTo(R.id.pinFragment, true).build());
     }

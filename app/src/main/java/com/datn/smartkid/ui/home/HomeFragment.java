@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.datn.smartkid.R;
+import com.datn.smartkid.ui.parent.PinFragment;
 import com.datn.smartkid.databinding.FragmentHomeBinding;
 import com.datn.smartkid.util.Anim;
 import com.datn.smartkid.util.AppSettings;
@@ -59,8 +60,12 @@ public class HomeFragment extends Fragment {
         binding.cardMau.setOnClickListener(v -> moKyNang(Constants.MAU));
         binding.cardHinh.setOnClickListener(v -> moKyNang(Constants.HINH));
 
-        binding.btnDoiBe.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_profile));
+        // Đổi bé phải có mã PIN: bé hết giờ không tự chuyển sang hồ sơ khác được
+        binding.btnDoiBe.setOnClickListener(v -> {
+            Bundle b = new Bundle();
+            b.putBoolean(PinFragment.DOI_BE, true);
+            NavHostFragment.findNavController(this).navigate(R.id.pinFragment, b);
+        });
         binding.btnPhuHuynh.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.pinFragment));
         binding.btnGame.setOnClickListener(v ->

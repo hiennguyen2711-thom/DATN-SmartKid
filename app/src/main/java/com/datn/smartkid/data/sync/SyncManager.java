@@ -1,5 +1,6 @@
 package com.datn.smartkid.data.sync;
 
+import com.datn.smartkid.util.AppSettings;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -173,7 +174,9 @@ public final class SyncManager {
                 .remove(K_UID).remove(K_LAN_CUOI).remove(K_XOA_CHO).remove(K_CAI_DAT)
                 .remove("pin_hash").remove("pin_salt").remove("pin_sai").remove("pin_khoa_den")
                 .remove("gioi_han_phut").remove("ai_bao_cao").remove("tro_ly").remove("tts_toc_do");
-        for (String k : new ArrayList<>(sp.getAll().keySet())) if (k.startsWith(MOC)) e.remove(k);
+        for (String k : new ArrayList<>(sp.getAll().keySet())) {
+            if (k.startsWith(MOC) || k.startsWith(AppSettings.K_GIOI_HAN_BE)) e.remove(k);
+        }
         e.apply();
     }
 
@@ -368,6 +371,12 @@ public final class SyncManager {
                 local.capNhat = rc;
                 db.hoSoBeDao().update(local);
             }
+            // Giới hạn giờ riêng của bé: chỉ lấy về khi bản trên mây mới hơn
+            Long gh = d.getLong("gioiHanPhut");
+            if (gh != null && (local == null || rc >= local.capNhat)) {
+                HoSoBe b = db.hoSoBeDao().theoUid(kid);
+                if (b != null) sp.edit().putInt(AppSettings.K_GIOI_HAN_BE + b.id, gh.intValue()).apply();
+            }
         }
 
         // 2) Bảng đổi id <-> mã dùng chung cho mọi bé
@@ -400,6 +409,8 @@ public final class SyncManager {
                 m.put("capSong", (long) be.capSong);
                 m.put("capNhat", be.capNhat);
                 m.put("daXoa", false);
+                String khoaGh = AppSettings.K_GIOI_HAN_BE + be.id;
+                if (sp.contains(khoaGh)) m.put("gioiHanPhut", (long) sp.getInt(khoaGh, 0));
                 cho(kd.set(m, SetOptions.merge()));
             }
             boolean coMoi = keoKetQua(db, sp, kd, be, maId);
