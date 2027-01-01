@@ -1,6 +1,5 @@
 package com.datn.smartkid.data.sync;
 
-import com.datn.smartkid.util.AppSettings;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -18,6 +17,7 @@ import com.datn.smartkid.data.local.entity.KetQuaHoc;
 import com.datn.smartkid.data.local.entity.PhanThuong;
 import com.datn.smartkid.data.local.entity.TienDoBai;
 import com.datn.smartkid.data.local.model.IdMa;
+import com.datn.smartkid.util.AppSettings;
 import com.datn.smartkid.util.Constants;
 import com.datn.smartkid.util.HuyHieuManager;
 import com.datn.smartkid.util.SessionManager;
@@ -123,9 +123,15 @@ public final class SyncManager {
 
     public static void quenMatKhau(String email, KetQua kq) {
         try {
-            FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(t -> {
-                if (t.isSuccessful()) tra(kq, true, "Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư.");
-                else tra(kq, false, loiAuth(t.getException()));
+            FirebaseAuth auth = FirebaseAuth.getInstance();
+            auth.setLanguageCode("vi");                   // mail đặt lại mật khẩu bằng tiếng Việt
+            auth.sendPasswordResetEmail(email).addOnCompleteListener(t -> {
+                if (t.isSuccessful()) tra(kq, true, "Nếu " + email + " đã đăng ký, thư đặt lại mật khẩu sẽ được gửi tới. "
+                        + "Hãy xem cả mục Thư rác (Spam).");
+                else {
+                    Log.e(TAG, "Gửi mail đặt lại mật khẩu lỗi", t.getException());
+                    tra(kq, false, loiAuth(t.getException()));
+                }
             });
         } catch (Exception e) {
             tra(kq, false, loiAuth(e));
